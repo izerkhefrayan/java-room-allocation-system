@@ -2,7 +2,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class GraphRelation {
-    private List<Personne> personnes ;
+    private List<Personne> personnes ;//
     private int[][] matriceAdjacence ; 
 
     public GraphRelation(List<Personne> personnes, int n ){
