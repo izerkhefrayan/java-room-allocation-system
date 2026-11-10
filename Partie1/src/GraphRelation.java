@@ -29,6 +29,17 @@ public class GraphRelation {
         }
     }
 
+    public List<Personne> getPersonnes(){
+        return this.personnes;
+    }
+
+    public boolean estJaloux(int i, int j){
+        if(matriceAdjacence[i][j]==1){
+            return true;
+        }
+        return false;
+    }
+
     public void ajouterRelation(String A, String B){
         int i= NomPersonne.valueOf(A).ordinal();
         int j= NomPersonne.valueOf(B).ordinal();

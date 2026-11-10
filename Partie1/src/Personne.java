@@ -10,6 +10,17 @@ public class Personne {
         for(int i=0; i<n;i++) preferences[i]=-1;
     }
 
+    public NomPersonne getNom(){
+        return nom;
+    }
+
+    public NomPersonne getNomPersonne(){
+        return this.nom;
+    }
+    public int[] getPereferences(){
+        return this.preferences;
+    }
+
     public void remplirePreference(Scanner sc){
         int input ;
 
@@ -26,6 +37,14 @@ public class Personne {
 
     public int[] getPreference(){
         return preferences;
+    }
+
+    public String toString(){
+        StringBuffer str=new StringBuffer();
+        for (int i=0; i<preferences.length; i++){
+            str.append("preference numero: "+(i+1)+preferences[i]+"\n");
+        }
+        return "Nom personne: "+nom.toString()+"\n"+str.toString();
     }
 
 

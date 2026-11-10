@@ -18,8 +18,15 @@ public class App {
         C.remplirePreference(sc);
         personnes.add(C);
 
+        GraphRelation g = new GraphRelation(personnes , personnes.size());
+        g.ajouterRelation("A","B" );
+        g.ajouterRelation("A","C" );
+        g.ajouterRelation("B","C" );
+
+
         Solution solution = Solver.SolutionNaive(personnes);
         System.out.println(solution);
+        System.out.println("le nombre de personnes jalouses est : "+solution.calculerCout(g));
         sc.close();
     }
 
