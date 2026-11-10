@@ -1,4 +1,5 @@
 import java.util.List;
+import java.util.Scanner;
 import java.util.ArrayList;
 
 public class GraphRelation {
@@ -39,20 +40,34 @@ public class GraphRelation {
 
     }
 
-    /*
-    public void RemplireMariceAdjacence(){
-        Scanner sc=  new Scanner(System.in);
-        char car;
-
-        for(int i=0;i<matriceAdjacence.length; i++){
+    
+    public void RemplireMariceAdjacence(Scanner sc){
+        String car;
+        for(int i=0; i<matriceAdjacence.length; i++){
             matriceAdjacence[i][i]=0;
-            for(int j=i+1;j<matriceAdjacence.length;j++){
+        }
+        for(int i=1; i<matriceAdjacence.length; i++){
+            for(int j=0; j<i; j++){
                 System.out.println("est ce que la personne "+ NomPersonne.values()[i] +"deteste la personne "+NomPersonne.values()[j]+" Y si oui , N si non");
-                car = sc.next
+                car = sc.nextLine();//A VERIFIER LA SAISIE !!!!!!!!!!!
+                if(car.equals("Y")){
+                    ajouterRelation(NomPersonne.values()[i].toString(), NomPersonne.values()[j].toString());
+                }  
             }
         }
     }
 
-    */
+    
+
+    public List<Personne> getPersonnes(){
+        return this.personnes;
+    }
+
+    public boolean estJaloux(int i, int j){
+        if(matriceAdjacence[i][j]==1){
+            return true;
+        }
+        return false;
+    }
 
 }

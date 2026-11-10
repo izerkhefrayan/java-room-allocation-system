@@ -21,7 +21,47 @@ public class Solution {
         solution[deuxiemeIndex] = chambre;
     }
 
-    public int nombrePersonnesJalouses(List<Personne> personnes) {
+
+      public int calculerCout(GraphRelation graphe){
+        /*le cout n'est pas incremente si la personne a obtenu ca chambre prefere */
+    // le cout n'est pas incremente si sa chambre preferee n'est pas donné a la personne dont elle est jalouse//
+    //le cout est incremente si la personne n a pas obtenu sa chambre preferee mais elle a ete donné a la personne dont elle est jalosue //
+    List<Personne> personnes=graphe.getPersonnes();
+    int cout=0;
+    int j;
+    int i;
+    boolean nontrouve=true;
+    for(Personne personne: personnes){
+        j=personne.getNomPersonne().ordinal();//recup le numero de la personne ;
+        i=0;
+        nontrouve=true; 
+        while(i<personnes.size() && nontrouve){
+            if(solution[j]==personne.getPereferences()[i]){
+                nontrouve=false;
+            }else{
+                int indice=trouverPosition(personne.getPereferences()[i]);
+                if(graphe.estJaloux(indice,j)){ //matrice symetrique
+                    cout++;
+                }
+            }
+            i++;
+        }       
+    }
+    return cout;
+
+    }
+
+    private int trouverPosition(int x){
+        for (int i = 0; i < solution.length; i++){
+            if (solution[i] == x){
+                return i; // Retourne l'indice si trouvé
+            }
+        }
+        return -1; // Retourne -1 si l'élément n'est pas présent dans le tableau
+    }
+    
+
+    /*public int nombrePersonnesJalouses(List<Personne> personnes) {
         /*
         int nombreJalouses = 0;
 
@@ -52,8 +92,9 @@ public class Solution {
         }
         
         return nombreJalouses;
-        */
+        
     }
+*/
 
 
     public String toString(){

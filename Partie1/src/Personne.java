@@ -37,5 +37,19 @@ public class Personne {
         return preferences;
     }
 
+    public NomPersonne getNomPersonne(){
+        return this.nom;
+    }
+    public int[] getPereferences(){
+        return this.preferences;
+    }
+
+    public String toString(){
+        StringBuffer str=new StringBuffer();
+        for (int i=0; i<preferences.length; i++){
+            str.append("preference numero: "+(i+1)+preferences[i]+"\n");
+        }
+        return "Nom personne: "+nom.toString()+"\n"+str.toString();
+    }
 
 }
