@@ -24,5 +24,9 @@ public class Personne {
         sc.close();
     }
 
+    public int[] getPreference(){
+        return preferences;
+    }
+
 
 }
