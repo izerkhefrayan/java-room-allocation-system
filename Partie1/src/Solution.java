@@ -10,7 +10,14 @@ public class Solution {
     }
 
     public String toString(){
-        return "";
+        StringBuffer buffer= new StringBuffer();
+        buffer.append("la solution est : \n");
+
+        for(int i=0;i<solution.length;i++){
+            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+NomPersonne.values()[i].toString()+"\n");
+        }
+
+        return buffer.toString();
     }
 
 
