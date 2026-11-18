@@ -1,7 +1,7 @@
 public class PersonneSansPreferenceException extends Exception {
     
     public PersonneSansPreferenceException(String nom) {
-        super("Personne inconnue ou hors du groupe : " + nom);
+        super("La personne " + nom + " n'a pas saisi toutes ses preferences.");
     }
 
     public PersonneSansPreferenceException(){

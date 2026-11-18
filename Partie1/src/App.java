@@ -188,8 +188,8 @@ public class App {
                     try {
                         System.out.println("Nombre de personnes jalouses : "
                         + solution.calculerCout(relations));
-                    } catch (NullPointerException e) {
-                        System.out.println("Erreur : une personne ou une chambre est invalide.");
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erreur : une personne est invalide.");
                     }
                     System.out.println(solution);
                     break;

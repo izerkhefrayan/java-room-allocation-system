@@ -22,11 +22,11 @@ public class Solution {
     }
 
 
-    public int calculerCout(GraphRelation graphe){
+    public int calculerCout(GraphRelation graphe) throws IllegalArgumentException{
         /*le cout n'est pas incremente si la personne a obtenu ca chambre prefere */
     // le cout n'est pas incremente si sa chambre preferee n'est pas donné a la personne dont elle est jalouse//
     //le cout est incremente si la personne n a pas obtenu sa chambre preferee mais elle a ete donné a la personne dont elle est jalosue //
-    List<Personne> personnes=graphe.getPersonnes();
+    List<Personne> personnes=graphe.getPersonnes ();
     int cout=0;
     int j;
     int i;

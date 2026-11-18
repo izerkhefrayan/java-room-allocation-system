@@ -29,10 +29,12 @@ public class GraphRelation {
         return adjacence.get(i).contains(j);
     }
 
-   public void ajouterRelation(String a, String b) {
-    int i = NomPersonne.valueOf(a).ordinal();
-    int j = NomPersonne.valueOf(b).ordinal();
-    if (i == j) return; // personne en relation avec elle meme
+   public void ajouterRelation(String a, String b) throws PersonneInconnueException, RelationInvalideException {
+    int i = NomPersonne.personneValide(a, adjacence.size()).ordinal();
+    int j = NomPersonne.personneValide(b, adjacence.size()).ordinal();
+    if (i == j){
+        throw new RelationInvalideException("une personne ne peux pas se detester elle meme");
+    }; // personne en relation avec elle meme
     adjacence.get(i).add(j);
     adjacence.get(j).add(i);
     //symetrie de la relation
