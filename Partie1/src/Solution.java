@@ -21,6 +21,8 @@ public class Solution {
         solution[deuxiemeIndex] = chambre;
     }
 
+    //version de Amir 
+    /*
     public int nombrePersonnesJalouses(List<Personne> personnes) {
         /*
         int nombreJalouses = 0;
@@ -52,9 +54,10 @@ public class Solution {
         }
         
         return nombreJalouses;
-        */
+       
     }
 
+     */
 
     public String toString(){
         StringBuffer buffer= new StringBuffer();
