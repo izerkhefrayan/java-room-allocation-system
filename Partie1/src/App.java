@@ -23,9 +23,15 @@ public class App {
                     break;
                 case 3:
                     if (verifierPreferences()) {
-                        lancerMenuAffectation(sc);
+                    try{
+                        Solution solution= Solver.SolutionNaive(personnes);
+                        lancerMenuAffectation(sc, solution);
                         sc.close();
-                        return;
+                        return;                        
+                    }catch(PersonneSansPreferenceException e){
+                        System.out.println(e.getMessage());
+                    }
+
                     }
                     break;
                 default:
@@ -69,18 +75,27 @@ public class App {
         NomPersonne nom;
 
         try {
-            nom = NomPersonne.valueOf(nomSaisi);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Nom de personne invalide.");
+            nom = NomPersonne.personneValide(nomSaisi, personnes.size());
+        } catch (PersonneInconnueException e) {
+            System.out.println(e.getMessage());
             return;
         }
+        boolean erreur = false;
+        int j=0;
+        while(!erreur){
+            try{
+                personnes.get(nom.ordinal()).remplirePreference(sc,j);
+                erreur=true;
 
-        if (nom.ordinal() >= personnes.size()) {
-            System.out.println("Cette personne ne fait pas partie des personnes initialisees.");
-            return;
+            }catch(ChambreIllegalException e){
+                System.out.println(e.getMessage());
+                System.out.println("veillez refaire votre saisie ");
+                j=e.getIndiceArret();
+                
+            }
+
         }
-
-        personnes.get(nom.ordinal()).remplirePreference(sc);
+        
     }
 
     private static void saisirRelations(Scanner sc) {
@@ -105,25 +120,20 @@ public class App {
 
             String premiereMajuscule = premierePersonne.toUpperCase();
             String deuxiemeMajuscule = deuxiemePersonne.toUpperCase();
-            if (!estPersonneInitialisee(premiereMajuscule)
-                    || !estPersonneInitialisee(deuxiemeMajuscule)) {
-                System.out.println("Nom invalide ou personne non initialisee. Veuillez reessayer.");
+            try{
+                relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
+                System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
+                    + deuxiemeMajuscule + ".");
+            }catch(PersonneInconnueException e){
+                System.out.println(e.getMessage());
+                continue;
+            }catch(RelationInvalideException e){
+                System.out.println(e.getMessage());
                 continue;
             }
-
-            relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
-            System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
-                    + deuxiemeMajuscule + ".");
         }
     }
 
-    private static boolean estPersonneInitialisee(String nomSaisi) {
-        try {
-            return NomPersonne.valueOf(nomSaisi).ordinal() < personnes.size();
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
 
     private static boolean verifierPreferences() {
         List<String> personnesAvecProbleme = new ArrayList<>();
@@ -164,8 +174,7 @@ public class App {
         }
     }
 
-    private static void lancerMenuAffectation(Scanner sc) {
-        Solution solution = Solver.SolutionNaive(personnes);
+    private static void lancerMenuAffectation(Scanner sc, Solution solution) {
         System.out.println("\nPremiere solution naive :");
         System.out.println(solution);
 
@@ -189,7 +198,7 @@ public class App {
                         System.out.println("Nombre de personnes jalouses : "
                         + solution.calculerCout(relations));
                     } catch (IllegalArgumentException e) {
-                        System.out.println("Erreur : une personne est invalide.");
+                        System.out.println("Erreur : "+ e.getMessage());
                     }
                     System.out.println(solution);
                     break;
@@ -204,25 +213,26 @@ public class App {
 
     private static void echangerChambres(Scanner sc, Solution solution) {
         System.out.print("Nom de la premiere personne : ");
-        String premierNom = sc.next().toUpperCase();
-        System.out.print("Nom de la deuxieme personne : ");
-        String deuxiemeNom = sc.next().toUpperCase();
-
-        if (!estPersonneInitialisee(premierNom) || !estPersonneInitialisee(deuxiemeNom)) {
-            System.out.println("Nom invalide ou personne inexistante. Aucun echange effectue.");
+        String premierNom = sc.next();
+        NomPersonne nomUn=null;
+        NomPersonne nomDeux=null;
+        try{
+            nomUn=NomPersonne.personneValide(premierNom, personnes.size());
+        }catch(PersonneInconnueException e){
+            System.out.println(e.getMessage());
             return;
         }
+        System.out.print("Nom de la deuxieme personne : ");
+        String deuxiemeNom = sc.next();
+        try{
+            nomDeux=NomPersonne.personneValide(deuxiemeNom, personnes.size());
+        }catch(PersonneInconnueException e){
+            System.out.println(e.getMessage());
+            return ; 
+        }
 
-        int premierIndex = NomPersonne.valueOf(premierNom).ordinal();
-        int deuxiemeIndex = NomPersonne.valueOf(deuxiemeNom).ordinal();
+        int premierIndex = nomUn.ordinal();
+        int deuxiemeIndex = nomDeux.ordinal();
         solution.echangerChambres(premierIndex, deuxiemeIndex);
     }
-
-    /*private static void afficherAffectation(Solution solution) {
-        for (int i = 0; i < personnes.size(); i++) {
-            System.out.println(personnes.get(i).getNom() + ":"
-                    + solution.getChambreAttribuee(i));
-        }
-    }*/
-
 }
