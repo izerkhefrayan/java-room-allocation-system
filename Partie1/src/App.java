@@ -19,7 +19,7 @@ public class App {
                     remplirPreferences(sc);
                     break;
                 case 2:
-                    remplirMatriceAdjacence(sc);
+                    saisirRelations(sc);
                     break;
                 case 3:
                     if (verifierPreferences()) {
@@ -83,7 +83,7 @@ public class App {
         personnes.get(nom.ordinal()).remplirePreference(sc);
     }
 
-    private static void remplirMatriceAdjacence(Scanner sc) {
+    private static void saisirRelations(Scanner sc) {
         System.out.println("Saisie des relations entre personnes.");
         System.out.println("Entrez deux noms de personnes (ex. A B) puis appuyez sur Entree.");
         System.out.println("Entrez 0 pour terminer la saisie.");
@@ -185,8 +185,12 @@ public class App {
                     System.out.println(solution);
                     break;
                 case 2:
-                    System.out.println("Nombre de personnes jalouses : "
-                            + solution.calculerCout(relations));
+                    try {
+                        System.out.println("Nombre de personnes jalouses : "
+                        + solution.calculerCout(relations));
+                    } catch (NullPointerException e) {
+                        System.out.println("Erreur : une personne ou une chambre est invalide.");
+                    }
                     System.out.println(solution);
                     break;
                 case 3:
