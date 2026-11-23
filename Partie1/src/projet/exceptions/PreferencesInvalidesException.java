@@ -1,3 +1,4 @@
+package projet.exceptions;
 public class PreferencesInvalidesException extends Exception {
 
     public PreferencesInvalidesException(String message){

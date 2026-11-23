@@ -1,3 +1,4 @@
+package projet.exceptions;
 public class PersonneSansPreferenceException extends Exception {
     
     public PersonneSansPreferenceException(String nom) {

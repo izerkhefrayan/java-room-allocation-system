@@ -1,4 +1,9 @@
+package projet.algo;
 import java.util.List;
+
+import projet.exceptions.PersonneSansPreferenceException;
+import projet.modele.Personne;
+import projet.modele.Solution;
 
 public class Solver {
     public static Solution SolutionNaive(List<Personne> personnes) throws PersonneSansPreferenceException{

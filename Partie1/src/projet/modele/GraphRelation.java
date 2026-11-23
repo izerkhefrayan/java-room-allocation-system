@@ -1,4 +1,8 @@
+package projet.modele;
 import java.util.*;
+
+import projet.exceptions.PersonneInconnueException;
+import projet.exceptions.RelationInvalideException;
 
 public class GraphRelation {
     private List<Personne> personnes ;//

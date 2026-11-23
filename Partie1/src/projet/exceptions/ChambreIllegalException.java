@@ -1,3 +1,4 @@
+package projet.exceptions;
 public class ChambreIllegalException extends Exception{
     private int indiceArret;
     

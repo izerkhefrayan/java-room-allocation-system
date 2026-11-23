@@ -1,3 +1,4 @@
+package projet.modele;
 import java.util.List;
 
 public class Solution {

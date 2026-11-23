@@ -1,3 +1,4 @@
+package projet.exceptions;
 
 public class PersonneInconnueException extends Exception {
     public PersonneInconnueException(String nom) {
