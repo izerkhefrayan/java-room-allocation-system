@@ -1,6 +1,18 @@
+package projet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+
+import projet.algo.Solver;
+import projet.exceptions.ChambreIllegalException;
+import projet.exceptions.PersonneInconnueException;
+import projet.exceptions.PersonneSansPreferenceException;
+import projet.exceptions.RelationInvalideException;
+import projet.modele.GraphRelation;
+import projet.modele.NomPersonne;
+import projet.modele.Personne;
+import projet.modele.Solution;
+import projet.util.SaisieUtil;
 
 public class App {
     private static List<Personne> personnes = new ArrayList<>();
@@ -12,20 +24,26 @@ public class App {
 
         while (true) {
             afficherMenu();
-            int choix = sc.nextInt();
+            int choix = SaisieUtil.lireEntier(sc);
 
             switch (choix) {
                 case 1:
                     remplirPreferences(sc);
                     break;
                 case 2:
-                    remplirMatriceAdjacence(sc);
+                    saisirRelations(sc);
                     break;
                 case 3:
                     if (verifierPreferences()) {
-                        lancerMenuAffectation(sc);
+                    try{
+                        Solution solution= Solver.SolutionNaive(personnes);
+                        lancerMenuAffectation(sc, solution);
                         sc.close();
-                        return;
+                        return;                        
+                    }catch(PersonneSansPreferenceException e){
+                        System.out.println(e.getMessage());
+                    }
+
                     }
                     break;
                 default:
@@ -46,12 +64,12 @@ public class App {
 
     private static void initialiserStructures(Scanner sc) {
         System.out.print("Entrer le nombre de personnes (1 a " + NomPersonne.values().length + ") : ");
-        int nombrePersonnes = sc.nextInt();
+        int nombrePersonnes = SaisieUtil.lireEntier(sc);
 
         while (nombrePersonnes < 1 || nombrePersonnes > NomPersonne.values().length) {
             System.out.print("Nombre invalide. Entrez un nombre entre 1 et "
                     + NomPersonne.values().length + " : ");
-            nombrePersonnes = sc.nextInt();
+            nombrePersonnes = SaisieUtil.lireEntier(sc);
         }
 
         personnes = new ArrayList<>();
@@ -59,45 +77,54 @@ public class App {
             personnes.add(new Personne(NomPersonne.values()[i], nombrePersonnes));
         }
 
-        relations = new GraphRelation(nombrePersonnes);
+        relations = new GraphRelation(personnes, nombrePersonnes);
         System.out.println("Structures initialisees pour " + nombrePersonnes + " personnes.");
     }
 
     private static void remplirPreferences(Scanner sc) {
         System.out.print("Nom de la personne (A, B, C, ...) : ");
-        String nomSaisi = sc.next().toUpperCase();
+        String nomSaisi = SaisieUtil.lirePremierMot(sc).toUpperCase();
         NomPersonne nom;
 
         try {
-            nom = NomPersonne.valueOf(nomSaisi);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Nom de personne invalide.");
+            nom = NomPersonne.personneValide(nomSaisi, personnes.size());
+        } catch (PersonneInconnueException e) {
+            System.out.println(e.getMessage());
             return;
         }
+        boolean erreur = false;
+        int j=0;
+        while(!erreur){
+            try{
+                personnes.get(nom.ordinal()).remplirePreference(sc,j);
+                erreur=true;
 
-        if (nom.ordinal() >= personnes.size()) {
-            System.out.println("Cette personne ne fait pas partie des personnes initialisees.");
-            return;
+            }catch(ChambreIllegalException e){
+                System.out.println(e.getMessage());
+                System.out.println("veillez refaire votre saisie ");
+                j=e.getIndiceArret();
+                
+            }
+
         }
-
-        personnes.get(nom.ordinal()).remplirePreference(sc);
+        
     }
 
-    private static void remplirMatriceAdjacence(Scanner sc) {
+    private static void saisirRelations(Scanner sc) {
         System.out.println("Saisie des relations entre personnes.");
-        System.out.println("Entrez deux noms de personnes (ex. A B) puis appuyez sur Entree.");
+        System.out.println("Entrez deux noms de personnes: celui de la premier personne (ex. A) puis celui de la deuxieme personne (ex. B) puis appuyez sur Entree.");
         System.out.println("Entrez 0 pour terminer la saisie.");
 
         while (true) {
             System.out.print("Personne 1 : ");
-            String premierePersonne = sc.next();
+            String premierePersonne = SaisieUtil.lirePremierMot(sc);
 
             if (premierePersonne.equalsIgnoreCase("0")) {
                 break;
             }
 
             System.out.print("Personne 2 : ");
-            String deuxiemePersonne = sc.next();
+            String deuxiemePersonne = SaisieUtil.lirePremierMot(sc);
 
             if (deuxiemePersonne.equalsIgnoreCase("0")) {
                 break;
@@ -105,25 +132,20 @@ public class App {
 
             String premiereMajuscule = premierePersonne.toUpperCase();
             String deuxiemeMajuscule = deuxiemePersonne.toUpperCase();
-            if (!estPersonneInitialisee(premiereMajuscule)
-                    || !estPersonneInitialisee(deuxiemeMajuscule)) {
-                System.out.println("Nom invalide ou personne non initialisee. Veuillez reessayer.");
+            try{
+                relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
+                System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
+                    + deuxiemeMajuscule + ".");
+            }catch(PersonneInconnueException e){
+                System.out.println(e.getMessage());
+                continue;
+            }catch(RelationInvalideException e){
+                System.out.println(e.getMessage());
                 continue;
             }
-
-            relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
-            System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
-                    + deuxiemeMajuscule + ".");
         }
     }
 
-    private static boolean estPersonneInitialisee(String nomSaisi) {
-        try {
-            return NomPersonne.valueOf(nomSaisi).ordinal() < personnes.size();
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
 
     private static boolean verifierPreferences() {
         List<String> personnesAvecProbleme = new ArrayList<>();
@@ -164,10 +186,9 @@ public class App {
         }
     }
 
-    private static void lancerMenuAffectation(Scanner sc) {
-        Solution solution = Solver.SolutionNaive(personnes);
+    private static void lancerMenuAffectation(Scanner sc, Solution solution) {
         System.out.println("\nPremiere solution naive :");
-        afficherAffectation(solution);
+        System.out.println(solution);
 
         while (true) {
             System.out.println("\n========================================");
@@ -178,16 +199,20 @@ public class App {
             System.out.println("3 - Fin");
             System.out.print("Votre choix : ");
 
-            int choix = sc.nextInt();
+            int choix = SaisieUtil.lireEntier(sc);
             switch (choix) {
                 case 1:
                     echangerChambres(sc, solution);
-                    afficherAffectation(solution);
+                    System.out.println(solution);
                     break;
                 case 2:
-                    System.out.println("Nombre de personnes jalouses : "
-                            + solution.nombrePersonnesJalouses(personnes));
-                    afficherAffectation(solution);
+                    try {
+                        System.out.println("Nombre de personnes jalouses : "
+                        + solution.calculerCout(relations));
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erreur : "+ e.getMessage());
+                    }
+                    System.out.println(solution);
                     break;
                 case 3:
                     System.out.println("Fin du programme.");
@@ -200,27 +225,26 @@ public class App {
 
     private static void echangerChambres(Scanner sc, Solution solution) {
         System.out.print("Nom de la premiere personne : ");
-        String premierNom = sc.next().toUpperCase();
-        System.out.print("Nom de la deuxieme personne : ");
-        String deuxiemeNom = sc.next().toUpperCase();
-
-        if (!estPersonneInitialisee(premierNom) || !estPersonneInitialisee(deuxiemeNom)) {
-            System.out.println("Nom invalide ou personne inexistante. Aucun echange effectue.");
+        String premierNom = SaisieUtil.lirePremierMot(sc);
+        NomPersonne nomUn=null;
+        NomPersonne nomDeux=null;
+        try{
+            nomUn=NomPersonne.personneValide(premierNom, personnes.size());
+        }catch(PersonneInconnueException e){
+            System.out.println(e.getMessage());
             return;
         }
+        System.out.print("Nom de la deuxieme personne : ");
+        String deuxiemeNom = SaisieUtil.lirePremierMot(sc);
+        try{
+            nomDeux=NomPersonne.personneValide(deuxiemeNom, personnes.size());
+        }catch(PersonneInconnueException e){
+            System.out.println(e.getMessage());
+            return ; 
+        }
 
-        int premierIndex = NomPersonne.valueOf(premierNom).ordinal();
-        int deuxiemeIndex = NomPersonne.valueOf(deuxiemeNom).ordinal();
+        int premierIndex = nomUn.ordinal();
+        int deuxiemeIndex = nomDeux.ordinal();
         solution.echangerChambres(premierIndex, deuxiemeIndex);
     }
-
-    private static void afficherAffectation(Solution solution) {
-        for (int i = 0; i < personnes.size(); i++) {
-            System.out.println(personnes.get(i).getNom() + ":"
-                    + solution.getChambreAttribuee(i));
-        }
-    }
-
 }
-    
-    
