@@ -22,7 +22,7 @@ public class Solution {
     }
 
     public int nombrePersonnesJalouses(List<Personne> personnes) {
-        /*
+        
         int nombreJalouses = 0;
 
         for (int i = 0; i < personnes.size(); i++) {
@@ -52,7 +52,6 @@ public class Solution {
         }
         
         return nombreJalouses;
-        */
     }
 
 
