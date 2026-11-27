@@ -2,8 +2,20 @@ package projet.util;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
+/**
+ * Classe utilistaire faisant qui sert a traiter les saisies
+ *  
+ * SaisieUtil
+ */
 
 public final class SaisieUtil {
+    /**
+     * recupere la saisie de l'utilisateur dans le cas d'entier et le force a saisire un entier dans le cas d'un autre type
+     * la methode vide bien le buffer a chaque fois en utilisante la methode nextLine
+     * 
+     * @param sc scanner peremettant de recuperer les saisies 
+     * @return l'entier saisie par l'utilisateur 
+     */
     public static int lireEntier(Scanner sc){
         while(true){
             try{
@@ -16,6 +28,14 @@ public final class SaisieUtil {
             }
         }
     }
+
+    /**
+     * Force l'utilisateur a saisir une chaine de caractere et retourne le premier caractere de la chaine 
+     * la methode vide bien le buffer a chaque fois en utilisante la methode nextLine
+     * 
+     * @param sc scanner peremettant de recuperer les saisies 
+     * @return retourne le premier caractere de la chaine lu 
+     */
 
     public static String lirePremierMot(Scanner sc) {
         while (true) {
