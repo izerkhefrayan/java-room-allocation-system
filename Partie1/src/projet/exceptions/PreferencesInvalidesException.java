@@ -1,4 +1,9 @@
 package projet.exceptions;
+
+/**
+ * Etends la classe Exception (obligation de la traiter)
+ * L'exception sert a representer les erreurs liées aux preferences non autorisées
+ */
 public class PreferencesInvalidesException extends Exception {
 
     public PreferencesInvalidesException(String message){

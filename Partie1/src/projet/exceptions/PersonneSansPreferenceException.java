@@ -1,4 +1,9 @@
 package projet.exceptions;
+
+/**
+* Etends la classe Exception (obligation de la traiter)
+* L'exception sert a representer les erreurs liées aux personnes sans preferences
+ */
 public class PersonneSansPreferenceException extends Exception {
     
     public PersonneSansPreferenceException(String nom) {
