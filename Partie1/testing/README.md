@@ -34,7 +34,7 @@ Il est aussi possible de lancer les tests depuis VS Code en cliquant sur
 La dernière ligne affichée doit être :
 
 ```
-Passed 35 project tests.
+35 vérifications du projet réussies.
 ```
 
 Les messages « Saisie invalide… » et « La saisie ne peut pas etre vide… » qui
