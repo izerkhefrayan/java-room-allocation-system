@@ -26,14 +26,14 @@ import projet.util.SaisieUtil;
  * Depuis la racine du dépôt, compiler les sources puis lancer :
  * 
  * sur MAC OS ou Linux : 
- *   mkdir -p /tmp/project-tests
- *   javac -d /tmp/project-tests $(find Partie1/src -name '*.java') Partie1/testing/ProjectTests.java
- *   java -cp /tmp/project-tests ProjectTests
+ *   mkdir -p out
+ *   javac -d out $(find src -name '*.java') testing/ProjectTests.java
+ *   java -cp out ProjectTests
  * 
  * sur Windows (Powershell) :
  *   mkdir out -Force
- *   $sources = Get-ChildItem Partie1\src -Recurse -Filter *.java | ForEach-Object FullName
- *   javac -d out $sources Partie1\testing\ProjectTests.java
+ *   $sources = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object FullName
+ *   javac -d out $sources testing\ProjectTests.java
  *   java -cp out ProjectTests
  *  
  */

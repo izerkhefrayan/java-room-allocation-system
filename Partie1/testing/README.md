@@ -9,20 +9,20 @@ fichier source du projet n'est modifié.
 
 ## Lancer les tests
 
-Depuis la racine du dépôt (le dossier qui contient `Partie1`).
+Depuis le dossier `Partie1` (celui qui contient `src` et `testing`).
 
 **Windows (PowerShell)**
 ```powershell
 mkdir out -Force
-$sources = Get-ChildItem Partie1\src -Recurse -Filter *.java | ForEach-Object FullName
-javac -d out $sources Partie1\testing\ProjectTests.java
+$sources = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object FullName
+javac -d out $sources testing\ProjectTests.java
 java -cp out ProjectTests
 ```
 
 **Linux / macOS**
 ```sh
 mkdir -p out
-javac -d out $(find Partie1/src -name '*.java') Partie1/testing/ProjectTests.java
+javac -d out $(find src -name '*.java') testing/ProjectTests.java
 java -cp out ProjectTests
 ```
 
@@ -52,6 +52,6 @@ test concerné et les valeurs attendue et obtenue.
 - Lecture des entrées utilisateur (`SaisieUtil`)
 - Solution naïve (`Solver`)
 - Échange de chambres, calcul du coût et affichage (`Solution`)
-- Relations de jalousie symétriques (`GraphRelation`)
+- Relations symétriques (`GraphRelation`)
 - Exceptions du projet
 - Une session complète de l'application (`App`)
