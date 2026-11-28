@@ -46,31 +46,31 @@ public class ProjectTests {
         testGraphRelationAjouteUneRelationSymetrique();
         testExceptionsExposentLeursMessagesEtIndices();
         testAppCompleteUneSessionEntiere();
-        System.out.println("Passed " + passed + " project tests.");
+        System.out.println(passed + " vérifications du projet réussies.");
     }
 
     ////////        .TESTS UNITAIRES.       ///////
 
     // Vérifie que les noms sont normalisés et limités aux personnes du groupe.
     private static void testNomPersonneValideLesNomsDuGroupe() throws Exception {
-        assertEquals(NomPersonne.A, NomPersonne.personneValide(" a ", 3), "name should be trimmed and normalized");
-        assertEquals(NomPersonne.C, NomPersonne.personneValide("C", 3), "last name in group should be accepted");
+        assertEquals(NomPersonne.A, NomPersonne.personneValide(" a ", 3), "le nom doit être nettoyé et normalisé");
+        assertEquals(NomPersonne.C, NomPersonne.personneValide("C", 3), "le dernier nom du groupe doit être accepté");
         boolean rejected = false;
         try {
             NomPersonne.personneValide("D", 3);
         } catch (PersonneInconnueException expected) {
             rejected = true;
         }
-        assertTrue(rejected, "name outside group should be rejected");
+        assertTrue(rejected, "un nom hors du groupe doit être rejeté");
     }
 
     // Vérifie qu'une nouvelle personne n'a pas encore de préférences et conserve son nom.
     private static void testPersonneCommenceSansPreferences() {
         Personne person = new Personne(NomPersonne.A, 3);
         assertArrayEquals(new int[] {-1, -1, -1}, person.getPreference(),
-                "new person's preferences should be unfilled");
-        assertEquals(NomPersonne.A, person.getNom(), "person name");
-        assertTrue(!person.estComplete(), "new person's preferences should be incomplete");
+                "les préférences d'une nouvelle personne doivent être vides");
+        assertEquals(NomPersonne.A, person.getNom(), "nom de la personne");
+        assertTrue(!person.estComplete(), "les préférences d'une nouvelle personne doivent être incomplètes");
     }
 
     // Vérifie que les préférences sont enregistrées dans l'ordre de saisie.
@@ -78,8 +78,8 @@ public class ProjectTests {
         Personne person = new Personne(NomPersonne.B, 3);
         person.remplirePreference(scanner("3\n1\n2\n"), 0);
         assertArrayEquals(new int[] {3, 1, 2}, person.getPreference(),
-                "preference input should preserve the entered order");
-        assertTrue(person.estComplete(), "complete preference order should be marked complete");
+                "la saisie des préférences doit conserver l'ordre entré");
+        assertTrue(person.estComplete(), "un ordre de préférences complet doit être marqué comme complet");
     }
 
     // Vérifie que les chambres hors limites et les doublons sont refusés.
@@ -90,9 +90,9 @@ public class ProjectTests {
             duplicate.remplirePreference(scanner("2\n2\n"), 0);
         } catch (ChambreIllegalException expected) {
             duplicateRejected = true;
-            assertEquals(1, expected.getIndiceArret(), "duplicate should report its preference index");
+            assertEquals(1, expected.getIndiceArret(), "le doublon doit signaler l'indice de sa préférence");
         }
-        assertTrue(duplicateRejected, "duplicate room should be rejected");
+        assertTrue(duplicateRejected, "une chambre en double doit être rejetée");
 
         Personne outOfRange = new Personne(NomPersonne.A, 3);
         boolean rangeRejected = false;
@@ -100,17 +100,17 @@ public class ProjectTests {
             outOfRange.remplirePreference(scanner("4\n"), 0);
         } catch (ChambreIllegalException expected) {
             rangeRejected = true;
-            assertEquals(0, expected.getIndiceArret(), "invalid room should report its preference index");
+            assertEquals(0, expected.getIndiceArret(), "la chambre invalide doit signaler l'indice de sa préférence");
         }
-        assertTrue(rangeRejected, "room outside group size should be rejected");
+        assertTrue(rangeRejected, "une chambre hors de la taille du groupe doit être rejetée");
     }
 
     // Vérifie que la saisie numérique recommence après une entrée non entière.
     private static void testSaisieUtilRelitUneEntreeInvalide() {
         assertEquals(42, SaisieUtil.lireEntier(scanner("not-a-number\n42\n")),
-                "integer reader should retry invalid input");
+                "la lecture d'entier doit recommencer après une entrée invalide");
         assertEquals("Alice", SaisieUtil.lirePremierMot(scanner("  \n Alice Martin \n")),
-                "word reader should skip blank lines and return the first word");
+                "la lecture de mot doit ignorer les lignes vides et renvoyer le premier mot");
     }
 
     // Vérifie que le solveur attribue à chacun sa première préférence encore disponible.
@@ -119,7 +119,7 @@ public class ProjectTests {
                 new int[] {1, 2, 3}, new int[] {1, 3, 2}, new int[] {2, 1, 3});
         Solution solution = Solver.SolutionNaive(people);
         assertArrayEquals(new int[] {1, 3, 2}, assignedRooms(solution, people.size()),
-                "solver should assign each person their first still-available preference");
+                "le solveur doit attribuer à chaque personne sa première préférence encore disponible");
     }
 
     // Vérifie que le solveur signale une personne dont les préférences ne sont pas complètes.
@@ -131,7 +131,7 @@ public class ProjectTests {
         } catch (PersonneSansPreferenceException expected) {
             rejected = true;
         }
-        assertTrue(rejected, "solver should reject incomplete preferences");
+        assertTrue(rejected, "le solveur doit rejeter les préférences incomplètes");
     }
 
     // Vérifie que l'échange entre deux personnes permute leurs chambres attribuées.
@@ -139,7 +139,7 @@ public class ProjectTests {
         Solution solution = new Solution(new int[] {2, 1, 3});
         solution.echangerChambres(0, 2);
         assertArrayEquals(new int[] {3, 1, 2}, assignedRooms(solution, 3),
-                "swap should exchange the selected assignments");
+                "l'échange doit permuter les attributions sélectionnées");
     }
 
     // Vérifie le calcul du coût quand une chambre préférée est attribuée à une personne jalousée.
@@ -148,33 +148,33 @@ public class ProjectTests {
         GraphRelation graph = new GraphRelation(people, 2);
         graph.ajouterRelation("A", "B");
         assertEquals(1, new Solution(new int[] {1, 2}).calculerCout(graph),
-                "only the second person should incur a cost in this assignment");
+                "seule la deuxième personne doit subir un coût dans cette attribution");
 
         List<Personne> distinctFirstChoices = peopleWithPreferences(
                 new int[] {1, 2}, new int[] {2, 1});
         GraphRelation noRelations = new GraphRelation(distinctFirstChoices, 2);
         assertEquals(0, new Solution(new int[] {1, 2}).calculerCout(noRelations),
-                "preferred assignments should have zero cost");
+                "les attributions préférées doivent avoir un coût nul");
     }
 
     // Vérifie que le texte de la solution indique la chambre de chaque personne.
     private static void testSolutionToStringListeLesAttributions() {
         String result = new Solution(new int[] {2, 1}).toString();
         assertTrue(result.contains("Attribution de la chambre 2 a la personne A"),
-                "solution text should include person A's room");
+                "le texte de la solution doit inclure la chambre de la personne A");
         assertTrue(result.contains("Attribution de la chambre 1 a la personne B"),
-                "solution text should include person B's room");
+                "le texte de la solution doit inclure la chambre de la personne B");
     }
 
     // Vérifie que le graphe conserve les relations dans les deux sens et refuse les relations invalides.
     private static void testGraphRelationAjouteUneRelationSymetrique() throws Exception {
         GraphRelation graph = new GraphRelation(3);
         graph.ajouterRelation("A", "C");
-        assertTrue(graph.estJaloux(0, 2), "relation should exist from A to C");
-        assertTrue(graph.estJaloux(2, 0), "relation should be symmetric");
-        assertTrue(!graph.estJaloux(0, 1), "unrelated pair should remain unconnected");
+        assertTrue(graph.estJaloux(0, 2), "la relation doit exister de A vers C");
+        assertTrue(graph.estJaloux(2, 0), "la relation doit être symétrique");
+        assertTrue(!graph.estJaloux(0, 1), "une paire sans relation doit rester non connectée");
         graph.ajouterRelation("A", "C");
-        assertEquals(1, graph.getVoisins(0).size(), "duplicate relation should not duplicate a neighbor");
+        assertEquals(1, graph.getVoisins(0).size(), "une relation en double ne doit pas dupliquer un voisin");
 
         boolean unknownRejected = false;
         try {
@@ -182,7 +182,7 @@ public class ProjectTests {
         } catch (PersonneInconnueException expected) {
             unknownRejected = true;
         }
-        assertTrue(unknownRejected, "relation to a person outside the group should be rejected");
+        assertTrue(unknownRejected, "une relation vers une personne hors du groupe doit être rejetée");
 
         boolean selfRelationRejected = false;
         try {
@@ -190,20 +190,20 @@ public class ProjectTests {
         } catch (RelationInvalideException expected) {
             selfRelationRejected = true;
         }
-        assertTrue(selfRelationRejected, "self relation should be rejected");
+        assertTrue(selfRelationRejected, "une relation d'une personne avec elle-même doit être rejetée");
     }
 
     // Vérifie les constructeurs et accesseurs des exceptions du projet.
     private static void testExceptionsExposentLeursMessagesEtIndices() {
-        assertEquals(2, new ChambreIllegalException("bad", 2).getIndiceArret(), "illegal room index accessor");
+        assertEquals(2, new ChambreIllegalException("bad", 2).getIndiceArret(), "accesseur de l'indice de chambre illégale");
         assertTrue(new PersonneInconnueException("Q").getMessage().contains("Q"),
-                "unknown person message should include the name");
+                "le message de personne inconnue doit inclure le nom");
         assertTrue(new PersonneSansPreferenceException("A").getMessage().contains("A"),
-                "missing preference message should include the name");
+                "le message de préférence manquante doit inclure le nom");
         assertEquals("la preference saisie est invalide", new PreferencesInvalidesException().getMessage(),
-                "default invalid preference message");
+                "message par défaut des préférences invalides");
         assertEquals("La relation est invalide ", new RelationInvalideException().getMessage(),
-                "default invalid relation message");
+                "message par défaut de relation invalide");
     }
 
     ////////        .TESTS D'INTEGRATION.          ///////
@@ -225,13 +225,13 @@ public class ProjectTests {
 
         String output = new String(captured.toByteArray(), StandardCharsets.UTF_8);
         assertTrue(output.contains("Structures initialisees pour 2 personnes."),
-                "app should initialize the requested group");
+                "l'application doit initialiser le groupe demandé");
         assertTrue(output.contains("Attribution de la chambre 1 a la personne A"),
-                "app should display the initial assignment");
-        assertTrue(output.contains("Fin du programme."), "app should exit from the assignment menu");
+                "l'application doit afficher l'attribution initiale");
+        assertTrue(output.contains("Fin du programme."), "l'application doit quitter depuis le menu d'attribution");
     }
 
-    ////////        .HELPER METHODS.        ///////
+    ////////        .METHODES UTILITAIRES.        ///////
 
     // Crée des personnes avec les listes de préférences fournies pour les tests.
     private static List<Personne> peopleWithPreferences(int[]... preferences) {
@@ -259,8 +259,8 @@ public class ProjectTests {
     // Compare deux tableaux d'entiers et signale les valeurs attendues et obtenues en cas d'écart.
     private static void assertArrayEquals(int[] expected, int[] actual, String message) {
         if (!Arrays.equals(expected, actual)) {
-            throw new AssertionError(message + ": expected " + Arrays.toString(expected)
-                    + " but got " + Arrays.toString(actual));
+            throw new AssertionError(message + " : attendu " + Arrays.toString(expected)
+                    + " mais obtenu " + Arrays.toString(actual));
         }
         assertPass(message);
     }
@@ -268,7 +268,7 @@ public class ProjectTests {
     // Compare deux valeurs et indique les valeurs attendue et obtenue en cas d'écart.
     private static void assertEquals(Object expected, Object actual, String message) {
         if (!expected.equals(actual)) {
-            throw new AssertionError(message + ": expected " + expected + " but got " + actual);
+            throw new AssertionError(message + " : attendu " + expected + " mais obtenu " + actual);
         }
         assertPass(message);
     }
