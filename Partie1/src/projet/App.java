@@ -14,12 +14,33 @@ import projet.modele.Personne;
 import projet.modele.Solution;
 import projet.util.SaisieUtil;
 
+/**
+ * Point d'entré du porgramme et distribution des chambres
+ * deroulement du programme
+ * -> choix du nombre de personnes
+ * -> choix des relations d'attribution entre personnes
+ * -> affichage d'une solution 
+ * -> possibilté de changement de la solution proposée 
+ * -> calcule de cout pour chaque solution proposée
+ */
+
 public class App {
+
+    /** 
+     * creation d'une liste vide de personnes
+     * creation d'un graphe pour modeliser les relations
+     */
     private static List<Personne> personnes = new ArrayList<>();
     private static GraphRelation relations;
-
+    /**
+     * lancemeent du programme
+     * @param args le programme a ce stade n'utilise pas les arguements de la ligne de commande
+     */
     public static void main(String[] args) {
+
+        //Scanner utilisé pour lire la saisie de l'utilisateur dans le clavier 
         Scanner sc = new Scanner(System.in);
+
         initialiserStructures(sc);
 
         while (true) {
@@ -52,6 +73,9 @@ public class App {
         }
     }
 
+    /**
+     * Affiche le menu principale dans le terminal de saisie
+     */
     private static void afficherMenu() {
         System.out.println("\n========================================");
         System.out.println("            MENU PRINCIPAL");
@@ -62,6 +86,15 @@ public class App {
         System.out.print("Votre choix : ");
     }
 
+    /**
+     * Demande a l'utilisateur de saisir le nombre de personnes
+     * Verifie la saisie 
+     * Cree et initialise des objets de la classe Personne
+     * Cree et initalise un objet de la classe GraphRelation
+     * @param sc lire les saisies de l'utilisateur 
+     * @see Personne
+     * @see GraphRelation
+     */
     private static void initialiserStructures(Scanner sc) {
         System.out.print("Entrer le nombre de personnes (1 a " + NomPersonne.values().length + ") : ");
         int nombrePersonnes = SaisieUtil.lireEntier(sc);
@@ -81,11 +114,19 @@ public class App {
         System.out.println("Structures initialisees pour " + nombrePersonnes + " personnes.");
     }
 
+    /**
+     * Saisie les preferences de chambres d'une personne
+     * Le programme est interompue en cas de mauvaise saisie (nom de personne invalide)
+     * La saisie reprend a l'indice ou elle s'est arretée
+     * @param sc lire les saisies de l'utilisateur
+     * @see NomPersonne
+     * @see Personne
+     */
     private static void remplirPreferences(Scanner sc) {
         System.out.print("Nom de la personne (A, B, C, ...) : ");
         String nomSaisi = SaisieUtil.lirePremierMot(sc).toUpperCase();
         NomPersonne nom;
-
+        /* Capturer l'exception PersonneInconnueException et la traiter  */
         try {
             nom = NomPersonne.personneValide(nomSaisi, personnes.size());
         } catch (PersonneInconnueException e) {
@@ -94,6 +135,8 @@ public class App {
         }
         boolean erreur = false;
         int j=0;
+        /* une boucle pour s'assurer de la bonne saisie d'une relation
+        traitement de l'exception  ChmbreIllegalException si elle est propager  */
         while(!erreur){
             try{
                 personnes.get(nom.ordinal()).remplirePreference(sc,j);
@@ -110,6 +153,15 @@ public class App {
         
     }
 
+    /**
+     * Demande la saisie de relations entres les personnes existantes
+     * l'utilisteur saisie deux personnes dont il veut les mettres en relations
+     * la relation est ajouter dans Graphrelation
+     * Exception lie a la saisie d'une personne inconnue ou relation invalide sont capturées et traitées
+     * la saisie s'arrete si l'utilisateur rentre "0"
+     * @param sc lire les saisies de l'utilisateur
+     * @see GraphRelation 
+     */
     private static void saisirRelations(Scanner sc) {
         System.out.println("Saisie des relations entre personnes.");
         System.out.println("Entrez deux noms de personnes: celui de la premier personne (ex. A) puis celui de la deuxieme personne (ex. B) puis appuyez sur Entree.");
@@ -132,6 +184,9 @@ public class App {
 
             String premiereMajuscule = premierePersonne.toUpperCase();
             String deuxiemeMajuscule = deuxiemePersonne.toUpperCase();
+            /* traiter l'exception PersonneInconnueException OU RelationInvalideException
+            Si l'exception est soulever dans la methode ajouterRelation() de GrapheRelation 
+            ET continue la saisie */
             try{
                 relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
                 System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
@@ -146,7 +201,13 @@ public class App {
         }
     }
 
-
+    /**
+     * Verifier que chaque personne possede sa liste de preference qui est complete
+     * les personnes a default de preferences sont affichées avec leur probleme ("absente" ou "incomplete")
+     * 
+     * @return true -> si toutes les preferences sont completes pour chaque personnes 
+     *         false -> si il existe au moins une personne avec une liste de preferences non complete
+     */
     private static boolean verifierPreferences() {
         List<String> personnesAvecProbleme = new ArrayList<>();
 
@@ -186,6 +247,15 @@ public class App {
         }
     }
 
+
+    /**
+     * Affiche une solution d'affectation de chambres calculer par l'algorithme solutionNaive de la classe Solver
+     * possibilité d'afficher le cout pour chaque solution propose (le cout etant le nombre de personnes jalouses)
+     * possibilité de permuter l'attribution de deux chambres a deux personnes   
+     * @param sc lire les saisies au clavier
+     * @param solution la solution de depart qui peut etre modifier par les echanges et permutations d'affectation
+     * @see Solver
+     */
     private static void lancerMenuAffectation(Scanner sc, Solution solution) {
         System.out.println("\nPremiere solution naive :");
         System.out.println(solution);
@@ -223,11 +293,21 @@ public class App {
         }
     }
 
+
+    /**
+     * Interface pour demander le nom de deux personnes et changer leurs chambres 
+     * en passant par la methode echangerChambre de la classe Solution 
+     * @param sc lire les saisies au clavier
+     * @param solution la solution sur laquelles les chambres seront echangées
+     * @see Solution
+     */
     private static void echangerChambres(Scanner sc, Solution solution) {
         System.out.print("Nom de la premiere personne : ");
         String premierNom = SaisieUtil.lirePremierMot(sc);
         NomPersonne nomUn=null;
         NomPersonne nomDeux=null;
+        /* une Exception PeronneInconnueException est capturée et traitée
+        si la personne dont on veut lui changer de chambre n'existe pas ou inconnue */
         try{
             nomUn=NomPersonne.personneValide(premierNom, personnes.size());
         }catch(PersonneInconnueException e){
