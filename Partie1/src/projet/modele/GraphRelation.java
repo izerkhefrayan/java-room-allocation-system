@@ -14,22 +14,24 @@ public class GraphRelation {
     */
     private List<Personne> personnes ;//
     private Map<Integer, Set<Integer>> adjacence = new HashMap<>();
-    
+    private Map<String, Integer> nomIndice=new HashMap<>();
     
     public GraphRelation(List<Personne> personnes, int n) {
         this.personnes = personnes;
         for (int i = 0; i < n; i++) {
             adjacence.put(i, new HashSet<>()); //hashet implement set 
         }
-    }
-
-    /*2eme constructeur*/ 
-    public GraphRelation(int n) {
-        this(new ArrayList<>(), n);
+        for (int i = 0; i < personnes.size(); i++) {
+            nomIndice.put(personnes.get(i).getNom(), i);
+        }
     }
 
     public List<Personne> getPersonnes(){
         return this.personnes;
+    }
+
+    public Map<String,Integer> getNomIndice(){
+        return this.nomIndice;
     }
 
     public Set<Integer> getVoisins(int i) { 
@@ -67,9 +69,6 @@ public class GraphRelation {
     adjacence.get(i).add(j);
     adjacence.get(j).add(i);
     }
-
-
-
     
 
 }
