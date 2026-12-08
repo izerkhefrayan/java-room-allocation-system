@@ -33,6 +33,15 @@ public class GraphRelation {
     public Map<String,Integer> getNomIndice(){
         return this.nomIndice;
     }
+    
+    /**recup le numero de la personne a partir de son nom
+     * 
+     * @param nom 
+     * @return
+     */
+    public int getIndiceAPartirDeNom(String nom){
+        return nomIndice.get(nom);
+    }
 
     public Set<Integer> getVoisins(int i) { 
         return adjacence.getOrDefault(i, Collections.emptySet());
@@ -59,9 +68,9 @@ public class GraphRelation {
     * @throws PersonneInconnueException mettre en relation une personne qui n'existe pas 
     * @throws RelationInvalideException ajoute une relation illegal : ajouter une relation entre une personne et elle meme
     */ 
-   public void ajouterRelation(String a, String b) throws PersonneInconnueException, RelationInvalideException {
-    int i = NomPersonne.personneValide(a, adjacence.size()).ordinal();
-    int j = NomPersonne.personneValide(b, adjacence.size()).ordinal();
+   public void ajouterRelation(String nomUn, String nomDeux) throws PersonneInconnueException, RelationInvalideException {
+    int i = nomIndice.get(nomUn);
+    int j = nomIndice.get(nomDeux);
     if (i == j){
         throw new RelationInvalideException("une personne ne peux pas se detester elle meme");
     }; 

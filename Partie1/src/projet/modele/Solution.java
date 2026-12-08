@@ -46,7 +46,7 @@ public class Solution {
     int i;
     boolean nontrouve=true;
     for(Personne personne: personnes){
-        j=graphe.getNomIndice().get(personne.getNom()); //recup le numero de la personne a partir de son nom ;
+        j=graphe.getIndiceAPartirDeNom(personne.getNom()); //recup le numero de la personne a partir de son nom
         i=0;
         nontrouve=true; 
         while(i<personnes.size() && nontrouve){
