@@ -14,10 +14,9 @@ import java.util.HashSet;
 
 
 public class Personne {
-    /** nom du joueur representée par une lettre de A à Z 
-     * @see NomPersonne 
+    /** nom du joueur representée par un String 
      */
-    private NomPersonne nom;
+    private String nom;
 
     /**
      * Les preferences de chambre du joueur 
@@ -25,25 +24,18 @@ public class Personne {
      * */
     private int[] preferences;
 
-    public Personne(NomPersonne nom, int n ){
+    public Personne(String nom, int n ){
         this.nom=nom;
         preferences = new int[n];
         for(int i=0; i<n;i++) preferences[i]=-1;
     }
 
-    public NomPersonne getNom(){
+    public String getNom(){
         return nom;
     }
-
-    public NomPersonne getNomPersonne(){
-        return this.nom;
-    }
+    
     public int[] getPereferences(){
         return this.preferences;
-    }
-
-    public int[] getPreference(){
-        return preferences;
     }
 
     public String toString(){
@@ -51,7 +43,7 @@ public class Personne {
         for (int i=0; i<preferences.length; i++){
             str.append("preference numero " + (i+1)+" : "+ preferences[i]+"\n");
         }
-        return "Nom personne: "+nom.toString()+"\n"+str.toString();
+        return "Nom personne: "+nom+"\n"+str.toString();
     } 
 
     /**

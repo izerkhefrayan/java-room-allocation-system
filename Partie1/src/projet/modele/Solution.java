@@ -31,7 +31,7 @@ public class Solution {
         solution[deuxiemeIndex] = chambre;
     }
 
-    /** le cout n'est pas incremente si la personne a obtenu ca chambre prefere
+    /** le cout n'est pas incremente si la personne a obtenu sa chambre prefere
     * le cout n'est pas incremente si sa chambre preferee n'est pas donné a la personne dont elle est jalouse
     * le cout est incremente une fois seulement si la personne n a pas obtenu sa chambre preferee mais elle a ete donné
     * a la personne dont elle est jalosue
@@ -46,7 +46,7 @@ public class Solution {
     int i;
     boolean nontrouve=true;
     for(Personne personne: personnes){
-        j=personne.getNomPersonne().ordinal(); //recup le numero de la personne ;
+        j=graphe.getNomIndice().get(personne.getNom()); //recup le numero de la personne a partir de son nom ;
         i=0;
         nontrouve=true; 
         while(i<personnes.size() && nontrouve){
@@ -81,7 +81,7 @@ public class Solution {
         buffer.append("la solution est : \n");
 
         for(int i=0;i<solution.length;i++){
-            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+NomPersonne.values()[i].toString()+"\n");
+            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+);
         }
 
         return buffer.toString();
