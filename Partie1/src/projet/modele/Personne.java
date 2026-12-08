@@ -34,7 +34,7 @@ public class Personne {
         return nom;
     }
     
-    public int[] getPereferences(){
+    public int[] getPreferences(){
         return this.preferences;
     }
 

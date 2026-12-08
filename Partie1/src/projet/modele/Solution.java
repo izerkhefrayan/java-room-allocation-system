@@ -42,18 +42,17 @@ public class Solution {
     public int calculerCout(GraphRelation graphe) throws IllegalArgumentException{
     List<Personne> personnes=graphe.getPersonnes ();
     int cout=0;
-    int j;
     int i;
     boolean nontrouve=true;
-    for(Personne personne: personnes){
-        j=graphe.getIndiceAPartirDeNom(personne.getNom()); //recup le numero de la personne a partir de son nom
+    for(int j = 0; j < personnes.size(); j++){
+        Personne personne = personnes.get(j);   // j = indice de la personne
         i=0;
         nontrouve=true; 
         while(i<personnes.size() && nontrouve){
-            if(solution[j]==personne.getPereferences()[i]){
+            if(solution[j]==personne.getPreferences()[i]){
                 nontrouve=false;
             }else{
-                int indice=trouverPosition(personne.getPereferences()[i]);
+                int indice=trouverPosition(personne.getPreferences()[i]);
                 if(graphe.estJaloux(indice,j)){ 
                     cout++;
                     nontrouve=false;
@@ -76,12 +75,12 @@ public class Solution {
     }
     
 
-    public String toString(){
+    public String toString(GraphRelation g ){
         StringBuffer buffer= new StringBuffer();
         buffer.append("la solution est : \n");
 
         for(int i=0;i<solution.length;i++){
-            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+);
+            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+ g.getPersonne(i).getNom());
         }
 
         return buffer.toString();

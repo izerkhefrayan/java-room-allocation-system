@@ -9,7 +9,6 @@ import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.exceptions.RelationInvalideException;
 import projet.modele.GraphRelation;
-import projet.modele.NomPersonne;
 import projet.modele.Personne;
 import projet.modele.Solution;
 import projet.util.SaisieUtil;

@@ -30,8 +30,8 @@ public class Solver {
             //on choisie la premiere preference de la personne qui ne figure pas deja dans la solution (qui n'as pas ete attribuée a une autre personne)
             if(!personnes.get(i).estComplete()) throw new PersonneSansPreferenceException();
             for(int j=0;j<n;j++){
-                if(!estDansTab(personnes.get(i).getPreference()[j],solution)){
-                    solution[i]=personnes.get(i).getPreference()[j];
+                if(!estDansTab(personnes.get(i).getPreferences()[j],solution)){
+                    solution[i]=personnes.get(i).getPreferences()[j];
                     break;
                 }
             }
