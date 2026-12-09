@@ -75,16 +75,23 @@ public class Solution {
     }
     
 
-    public String toString(GraphRelation g ){
-        StringBuffer buffer= new StringBuffer();
-        buffer.append("la solution est : \n");
-
-        for(int i=0;i<solution.length;i++){
-            buffer.append("Attribution de la chambre "+solution[i]+" a la personne "+ g.getPersonne(i).getNom());
+    /** Affichage avec le nom de chaque personne recupere dans le graphe */
+    public String afficher(GraphRelation g) {
+        StringBuilder sb = new StringBuilder("la solution est : \n");
+        for (int i = 0; i < solution.length; i++) {
+            sb.append("Attribution de la chambre ").append(solution[i]).append(" a la personne ").append(g.getPersonne(i).getNom()).append("\n");
         }
-
-        return buffer.toString();
+    return sb.toString();
+}
+    //to string ici affiche la solution et les numero (moins lisible)
+    public String toString() {
+    StringBuilder sb = new StringBuilder("la solution est : \n");
+    for (int i = 0; i < solution.length; i++) {
+        sb.append("Attribution de la chambre ").append(solution[i])
+          .append(" a la personne numero ").append(i + 1).append("\n");
     }
+    return sb.toString();
+}
 
 
 

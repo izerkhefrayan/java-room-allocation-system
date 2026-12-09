@@ -41,7 +41,7 @@ public final class SaisieUtil {
         while (true) {
             String ligne = sc.nextLine().trim();
             if (!ligne.isEmpty()) { //saisie non vide
-                return ligne.split("\\s")[0]; //lire que la premiere lettre du mot
+                return ligne.split("\\s")[0].toLowerCase(); //lire que la premiere lettre du mot
             }
             System.out.print("La saisie ne peut pas etre vide. Reessayez : ");
         }

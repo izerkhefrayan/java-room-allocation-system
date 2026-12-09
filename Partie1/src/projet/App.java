@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import projet.algo.Solver;
 import projet.exceptions.ChambreIllegalException;
+import projet.exceptions.PersonneDoublonException;
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.exceptions.RelationInvalideException;
@@ -95,50 +96,67 @@ public class App {
      * @see GraphRelation
      */
     private static void initialiserStructures(Scanner sc) {
-        System.out.print("Entrer le nombre de personnes (1 a " + NomPersonne.values().length + ") : ");
+        System.out.print("Entrer le nombre de personnes presente dans le groupe: ");
         int nombrePersonnes = SaisieUtil.lireEntier(sc);
-
-        while (nombrePersonnes < 1 || nombrePersonnes > NomPersonne.values().length) {
-            System.out.print("Nombre invalide. Entrez un nombre entre 1 et "
-                    + NomPersonne.values().length + " : ");
+        while (nombrePersonnes < 1) {
+            System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
             nombrePersonnes = SaisieUtil.lireEntier(sc);
         }
 
         personnes = new ArrayList<>();
         for (int i = 0; i < nombrePersonnes; i++) {
-            personnes.add(new Personne(NomPersonne.values()[i], nombrePersonnes));
+            System.out.println("Saisir le nom de la personne numero: " + (i + 1));
+            String nom=SaisieUtil.lirePremierMot(sc);
+            personnes.add(new Personne(nom, nombrePersonnes));
         }
-
-        relations = new GraphRelation(personnes, nombrePersonnes);
+        //une fois notre liste construire si elle conteint une doublon une excpeiton
+        //va etre levee on recuper l indice j du doublon, on corrige dans personnes
+        //on construit un nouveux graphe jusqu'a ce que il y ai plus de doublon
+        //le seul probleme ici c est que on cree a chaque erreur un nouveux graphe !!!
+        
+        boolean pasDoublon = false;
+        while (!pasDoublon) {
+            try {
+                relations = new GraphRelation(personnes);
+                pasDoublon = true;
+            } catch (PersonneDoublonException e) {
+                System.out.println(e.getMessage());
+                int j = e.getIndice(); //l'indice du premier doublon detect
+                System.out.println("Veuillez ressaisir le nom de la personne numero " + (j + 1));
+                String nom=SaisieUtil.lirePremierMot(sc);
+                personnes.set(j, new Personne(nom, nombrePersonnes));
+                //on remodifer la personne i dans la liste vu que c'est un doublon 
+            }
+        }
         System.out.println("Structures initialisees pour " + nombrePersonnes + " personnes.");
     }
-
     /**
      * Saisie les preferences de chambres d'une personne
      * Le programme est interompue en cas de mauvaise saisie (nom de personne invalide)
      * La saisie reprend a l'indice ou elle s'est arretée
      * @param sc lire les saisies de l'utilisateur
-     * @see NomPersonne
      * @see Personne
      */
     private static void remplirPreferences(Scanner sc) {
-        System.out.print("Nom de la personne (A, B, C, ...) : ");
-        String nomSaisi = SaisieUtil.lirePremierMot(sc).toUpperCase();
-        NomPersonne nom;
-        /* Capturer l'exception PersonneInconnueException et la traiter  */
-        try {
-            nom = NomPersonne.personneValide(nomSaisi, personnes.size());
-        } catch (PersonneInconnueException e) {
+        System.out.print("Saisir le nom de la personne : ");
+        String nom = SaisieUtil.lirePremierMot(sc);
+        int indice;
+        // on recupere l'indice de la personne de la map via ce nom pour pouvoir
+        //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
+        try{
+            indice = relations.getIndiceAPartirDeNom(nom);
+        }catch (PersonneInconnueException e) {
             System.out.println(e.getMessage());
             return;
         }
+
         boolean erreur = false;
         int j=0;
         /* une boucle pour s'assurer de la bonne saisie d'une relation
         traitement de l'exception  ChmbreIllegalException si elle est propager  */
         while(!erreur){
             try{
-                personnes.get(nom.ordinal()).remplirePreference(sc,j);
+                personnes.get(indice).remplirePreference(sc,j);
                 erreur=true;
 
             }catch(ChambreIllegalException e){
@@ -147,9 +165,7 @@ public class App {
                 j=e.getIndiceArret();
                 
             }
-
         }
-        
     }
 
     /**
@@ -163,7 +179,7 @@ public class App {
      */
     private static void saisirRelations(Scanner sc) {
         System.out.println("Saisie des relations entre personnes.");
-        System.out.println("Entrez deux noms de personnes: celui de la premier personne (ex. A) puis celui de la deuxieme personne (ex. B) puis appuyez sur Entree.");
+        System.out.println("Entrez deux noms de personnes: celui de la premier personne puis celui de la deuxieme personne  puis appuyez sur Entree.");
         System.out.println("Entrez 0 pour terminer la saisie.");
 
         while (true) {
@@ -181,15 +197,13 @@ public class App {
                 break;
             }
 
-            String premiereMajuscule = premierePersonne.toUpperCase();
-            String deuxiemeMajuscule = deuxiemePersonne.toUpperCase();
             /* traiter l'exception PersonneInconnueException OU RelationInvalideException
             Si l'exception est soulever dans la methode ajouterRelation() de GrapheRelation 
             ET continue la saisie */
             try{
-                relations.ajouterRelation(premiereMajuscule, deuxiemeMajuscule);
-                System.out.println("Relation ajoutee entre " + premiereMajuscule + " et "
-                    + deuxiemeMajuscule + ".");
+                relations.ajouterRelation(premierePersonne, deuxiemePersonne);
+                System.out.println("Relation ajoutee entre " + premierePersonne + " et "
+                    + deuxiemePersonne + ".");
             }catch(PersonneInconnueException e){
                 System.out.println(e.getMessage());
                 continue;
@@ -211,7 +225,7 @@ public class App {
         List<String> personnesAvecProbleme = new ArrayList<>();
 
         for (Personne personne : personnes) {
-            int[] preferences = personne.getPreference();
+            int[] preferences = personne.getPreferences();
             boolean[] dejaSaisie = new boolean[personnes.size() + 1];
             boolean auMoinsUnePreference = false;
             boolean complete = true;
@@ -257,7 +271,7 @@ public class App {
      */
     private static void lancerMenuAffectation(Scanner sc, Solution solution) {
         System.out.println("\nPremiere solution naive :");
-        System.out.println(solution);
+        System.out.println(solution.afficher(relations));
 
         while (true) {
             System.out.println("\n========================================");
@@ -272,7 +286,7 @@ public class App {
             switch (choix) {
                 case 1:
                     echangerChambres(sc, solution);
-                    System.out.println(solution);
+                    System.out.println(solution.afficher(relations));
                     break;
                 case 2:
                     try {
@@ -281,7 +295,7 @@ public class App {
                     } catch (IllegalArgumentException e) {
                         System.out.println("Erreur : "+ e.getMessage());
                     }
-                    System.out.println(solution);
+                    System.out.println(solution.afficher(relations));
                     break;
                 case 3:
                     System.out.println("Fin du programme.");
@@ -303,27 +317,24 @@ public class App {
     private static void echangerChambres(Scanner sc, Solution solution) {
         System.out.print("Nom de la premiere personne : ");
         String premierNom = SaisieUtil.lirePremierMot(sc);
-        NomPersonne nomUn=null;
-        NomPersonne nomDeux=null;
+        int indiceUn;
         /* une Exception PeronneInconnueException est capturée et traitée
         si la personne dont on veut lui changer de chambre n'existe pas ou inconnue */
         try{
-            nomUn=NomPersonne.personneValide(premierNom, personnes.size());
+            indiceUn=relations.getIndiceAPartirDeNom(premierNom);
         }catch(PersonneInconnueException e){
             System.out.println(e.getMessage());
             return;
         }
         System.out.print("Nom de la deuxieme personne : ");
         String deuxiemeNom = SaisieUtil.lirePremierMot(sc);
+        int indiceDeux;
         try{
-            nomDeux=NomPersonne.personneValide(deuxiemeNom, personnes.size());
+            indiceDeux=relations.getIndiceAPartirDeNom(deuxiemeNom);
         }catch(PersonneInconnueException e){
             System.out.println(e.getMessage());
             return ; 
         }
-
-        int premierIndex = nomUn.ordinal();
-        int deuxiemeIndex = nomDeux.ordinal();
-        solution.echangerChambres(premierIndex, deuxiemeIndex);
+        solution.echangerChambres(indiceDeux, indiceUn);
     }
 }

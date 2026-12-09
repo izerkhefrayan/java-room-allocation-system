@@ -3,6 +3,7 @@ import java.util.*;
 
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.RelationInvalideException;
+import projet.exceptions.PersonneDoublonException;
 
 /** GraphRelation : modelise les personnes qui sont en relation 
  * deux personne A et B sont en relation si et seulement si A deteste B et B deteste A (symetrie) */
@@ -16,14 +17,17 @@ public class GraphRelation {
     private Map<Integer, Set<Integer>> adjacence = new HashMap<>();
     private Map<String, Integer> nomIndice=new HashMap<>();
     
-    //Il faut modifier le constructeur pour eviter les doublons dans la hashmap !!!!!!!!!!!!
-    public GraphRelation(List<Personne> personnes) {
+    // un fichier qui contient un doublon dans le nom (meme si c est deux perosnne differente) pose probleme le programme doit immediatement s'arrete!!!!!
+    // donc un doublon detecter on leve une excpetion qui sera propager pour etre traiter dans le main!!
+    public GraphRelation(List<Personne> personnes) throws PersonneDoublonException{
         this.personnes = personnes;
         for (int i = 0; i < personnes.size(); i++) {
-            adjacence.put(i, new HashSet<>()); //hashet implement set 
-        }
-        for (int i = 0; i < personnes.size(); i++) {
-            nomIndice.put(personnes.get(i).getNom(), i);
+            String nom=personnes.get(i).getNom();
+            if(nomIndice.put(nom,i)!=null){ //on mets le nom  , la map renvoi null si le nom n est pas deja present sinon l indice écrasé
+                throw new PersonneDoublonException(nom,i);
+                //i correspond au doublon (pas le premier mais le deuxieme)
+            }
+            adjacence.put(i, new HashSet<>());
         }
     }
 
