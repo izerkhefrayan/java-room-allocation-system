@@ -23,6 +23,11 @@ public class ChambreIllegalException extends Exception{
         this.indiceArret=indiceArret;
     }
 
+    public ChambreIllegalException(String message){
+        super("Cette chambre n'existe pas ");
+        this.indiceArret=-1;
+    }
+
     public int getIndiceArret(){
         return this.indiceArret;
     }

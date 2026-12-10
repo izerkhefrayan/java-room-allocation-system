@@ -5,11 +5,28 @@ package projet.exceptions;
  * @see GraphRelation
  */
 public class RelationInvalideException extends Exception {
-    public RelationInvalideException(String message) {
+    
+    private int i;
+    private int j;
+
+
+    public RelationInvalideException(String message, int i, int j) {
+        this.i=i;
+        this.j=j;
         super(message);
     }
 
-    public RelationInvalideException() {
+    public RelationInvalideException(int i, int j) {
+        this.i=i;
+        this.j=j;
         super("La relation est invalide ");
+    }
+
+    public int getI(){
+        return this.i;
+    }
+
+    public int getJ(){
+        return this.j;
     }
 }
