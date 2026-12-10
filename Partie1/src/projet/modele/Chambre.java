@@ -12,12 +12,16 @@ public class Chambre{
         if(!(ch instanceof Chambre)){
             return false;
         }else{
-            return ((Chambre)ch).nomChambre.equals(nomChambre)
+            return ((Chambre)ch).nomChambre.equals(nomChambre);
         }
 
     }
 
     public String getNom(){
         return this.nomChambre;
+    }
+
+    public String toString(){
+        return nomChambre;
     }
 } 

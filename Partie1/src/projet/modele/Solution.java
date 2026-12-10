@@ -39,8 +39,8 @@ public class Solution {
     * @param graphe prend un graphe qui modelise les personnes qui se detestent entre elles
     * @see Personne
     * @see GraphRelation  */
-    public int calculerCout(GraphRelation graphe) throws IllegalArgumentException{
-    List<Personne> personnes=graphe.getPersonnes ();
+    public int calculerCout(Groupe groupe) throws IllegalArgumentException{
+    List<Personne> personnes=groupe.getPersonnes ();
     int cout=0;
     int i;
     boolean nontrouve=true;
@@ -53,7 +53,7 @@ public class Solution {
                 nontrouve=false;
             }else{
                 int indice=trouverPosition(personne.getPreferences()[i]);
-                if(graphe.estJaloux(indice,j)){ 
+                if(groupe.estJaloux(indice,j)){ 
                     cout++;
                     nontrouve=false;
                 }
@@ -76,13 +76,13 @@ public class Solution {
     
 
     /** Affichage avec le nom de chaque personne recupere dans le graphe */
-    public String afficher(GraphRelation g) {
+    public String afficher(Groupe g) {
         StringBuilder sb = new StringBuilder("la solution est : \n");
         for (int i = 0; i < solution.length; i++) {
-            sb.append("Attribution de la chambre ").append(solution[i]).append(" a la personne ").append(g.getPersonne(i).getNom()).append("\n");
+            sb.append("Attribution de la chambre ").append(g.getChambre(solution[i])).append(" a la personne ").append(g.getPersonne(i).getNom()).append("\n");
         }
-    return sb.toString();
-}
+        return sb.toString();
+      }
     //to string ici affiche la solution et les numero (moins lisible)
     public String toString() {
     StringBuilder sb = new StringBuilder("la solution est : \n");

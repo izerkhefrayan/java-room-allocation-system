@@ -51,6 +51,10 @@ public class Groupe {
         return i ; 
     }
 
+    public boolean estJaloux(int i , int j) throws IllegalArgumentException{
+        return graphe.estJaloux(i,j);
+    }
+
 
     public List<Personne> getPersonnes() {
         return this.personnes;
@@ -70,6 +74,10 @@ public class Groupe {
 
     public List<Chambre> getChambres() {
         return this.chambres;
+    }
+
+    public Chambre getChambre(int i ){
+        return chambres.get(i);
     }
 
     public void setChambres(List<Chambre> chambres) {
