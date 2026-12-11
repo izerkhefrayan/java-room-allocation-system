@@ -1,12 +1,17 @@
 package projet.exceptions;
 
-public class FichierException extends Exception {
 
-    FichierException(){
-        super("Fichier incorrect ou corrumpue");
+public class FichierException extends ProjetException {
+
+    public FichierException() {
+        super("Fichier incorrect ou corrompu");
     }
 
-    FichierException(String message){
+    public FichierException(String message) {
         super(message);
+    }
+
+    public FichierException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

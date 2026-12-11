@@ -1,34 +1,29 @@
 package projet.exceptions;
 
-import projet.modele.Personne;
-
 /**
- * Exception sert a representer les erreurs liée aux chambres 
- * utilisé principalement dans la methode remplirePreferences de Personne
- *
- * @see Personne
- * ChambreIllegalException
+ * Chambre inexistante, hors limites.
  */
-public class ChambreIllegalException extends Exception{
+public class ChambreIllegalException extends ChambreException {
 
-    /**l'indice de la case dans le tableau de pereferences ou on s'est arreté */
+    /** Indice de la case des preferences ou l'on s'est arrete ou -1 si non applicable */
     private int indiceArret;
-    
-    public ChambreIllegalException(String message, int indiceArret){
+
+    public ChambreIllegalException(String message, int indiceArret) {
         super(message);
-        this.indiceArret=indiceArret;
+        this.indiceArret = indiceArret;
     }
-    public ChambreIllegalException(int indiceArret){
+
+    public ChambreIllegalException(int indiceArret) {
         super("la chambre saisie n'existe pas ");
-        this.indiceArret=indiceArret;
+        this.indiceArret = indiceArret;
     }
 
-    public ChambreIllegalException(String message){
-        super("Cette chambre n'existe pas ");
-        this.indiceArret=-1;
+    public ChambreIllegalException(String message) {
+        super(message);
+        this.indiceArret = -1;
     }
 
-    public int getIndiceArret(){
+    public int getIndiceArret() {
         return this.indiceArret;
     }
 }
