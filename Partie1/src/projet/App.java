@@ -49,15 +49,16 @@ public class App {
 
             switch (choix) {
                 case 1:
-                    remplirPreferences(sc);
+                    try{
+                        groupe.remplirPreferences(sc);
+                    }catch(PersonneInconnueException e){
+                        System.out.println(e.getMessage());
+                    }
                     break;
                 case 2:
-                    saisirRelations(sc);
+                    groupe.saisirRelations(sc);
                     break;
                 case 3:
-                    remplirChambres(sc);
-                    break;
-                case 4:
                     if (groupe.verifierPreferences() && remplirChambres()) {
                     try{
                         Solution solution= Solver.SolutionNaive(personnes);
@@ -133,91 +134,6 @@ public class App {
         }
         System.out.println("Structures initialisees pour " + nombrePersonnes + " personnes.");
     }
-    /**
-     * Saisie les preferences de chambres d'une personne
-     * Le programme est interompue en cas de mauvaise saisie (nom de personne invalide)
-     * La saisie reprend a l'indice ou elle s'est arretée
-     * @param sc lire les saisies de l'utilisateur
-     * @see Personne
-     */
-    private static void remplirPreferences(Scanner sc) {
-        System.out.print("Saisir le nom de la personne : ");
-        String nom = SaisieUtil.lirePremierMot(sc);
-        int indice;
-        // on recupere l'indice de la personne de la map via ce nom pour pouvoir
-        //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
-        try{
-            indice = relations.getIndiceAPartirDeNom(nom);
-        }catch (PersonneInconnueException e) {
-            System.out.println(e.getMessage());
-            return;
-        }
-
-        boolean erreur = false;
-        int j=0;
-        /* une boucle pour s'assurer de la bonne saisie d'une relation
-        traitement de l'exception  ChmbreIllegalException si elle est propager  */
-        while(!erreur){
-            try{
-                personnes.get(indice).remplirePreference(sc,j);
-                erreur=true;
-
-            }catch(ChambreIllegalException e){
-                System.out.println(e.getMessage());
-                System.out.println("veillez refaire votre saisie ");
-                j=e.getIndiceArret();
-                
-            }
-        }
-    }
-
-    /**
-     * Demande la saisie de relations entres les personnes existantes
-     * l'utilisteur saisie deux personnes dont il veut les mettres en relations
-     * la relation est ajouter dans Graphrelation
-     * Exception lie a la saisie d'une personne inconnue ou relation invalide sont capturées et traitées
-     * la saisie s'arrete si l'utilisateur rentre "0"
-     * @param sc lire les saisies de l'utilisateur
-     * @see GraphRelation 
-     */
-    private static void saisirRelations(Scanner sc) {
-        System.out.println("Saisie des relations entre personnes.");
-        System.out.println("Entrez deux noms de personnes: celui de la premier personne puis celui de la deuxieme personne  puis appuyez sur Entree.");
-        System.out.println("Entrez 0 pour terminer la saisie.");
-
-        while (true) {
-            System.out.print("Personne 1 : ");
-            String premierePersonne = SaisieUtil.lirePremierMot(sc);
-
-            if (premierePersonne.equalsIgnoreCase("0")) {
-                break;
-            }
-
-            System.out.print("Personne 2 : ");
-            String deuxiemePersonne = SaisieUtil.lirePremierMot(sc);
-
-            if (deuxiemePersonne.equalsIgnoreCase("0")) {
-                break;
-            }
-
-            /* traiter l'exception PersonneInconnueException OU RelationInvalideException
-            Si l'exception est soulever dans la methode ajouterRelation() de GrapheRelation 
-            ET continue la saisie */
-            try{
-                relations.ajouterRelation(premierePersonne, deuxiemePersonne);
-                System.out.println("Relation ajoutee entre " + premierePersonne + " et "
-                    + deuxiemePersonne + ".");
-            }catch(PersonneInconnueException e){
-                System.out.println(e.getMessage());
-                continue;
-            }catch(RelationInvalideException e){
-                System.out.println(e.getMessage());
-                continue;
-            }
-        }
-    }
-
-
 
     /**
      * Affiche une solution d'affectation de chambres calculer par l'algorithme solutionNaive de la classe Solver
@@ -229,7 +145,7 @@ public class App {
      */
     private static void lancerMenuAffectation(Scanner sc, Solution solution) {
         System.out.println("\nPremiere solution naive :");
-        System.out.println(solution.afficher(relations));
+        System.out.println(solution.afficher(groupe));
 
         while (true) {
             System.out.println("\n========================================");
@@ -244,16 +160,16 @@ public class App {
             switch (choix) {
                 case 1:
                     echangerChambres(sc, solution);
-                    System.out.println(solution.afficher(relations));
+                    System.out.println(solution.afficher(groupe));
                     break;
                 case 2:
                     try {
                         System.out.println("Nombre de personnes jalouses : "
-                        + solution.calculerCout(relations));
+                        + solution.calculerCout(groupe));
                     } catch (IllegalArgumentException e) {
                         System.out.println("Erreur : "+ e.getMessage());
                     }
-                    System.out.println(solution.afficher(relations));
+                    System.out.println(solution.afficher(groupe));
                     break;
                 case 3:
                     System.out.println("Fin du programme.");
@@ -279,7 +195,7 @@ public class App {
         /* une Exception PeronneInconnueException est capturée et traitée
         si la personne dont on veut lui changer de chambre n'existe pas ou inconnue */
         try{
-            indiceUn=relations.getIndiceAPartirDeNom(premierNom);
+            indiceUn=groupe.getIndiceAPartirDeNomPersonne(premierNom);
         }catch(PersonneInconnueException e){
             System.out.println(e.getMessage());
             return;
@@ -288,7 +204,7 @@ public class App {
         String deuxiemeNom = SaisieUtil.lirePremierMot(sc);
         int indiceDeux;
         try{
-            indiceDeux=relations.getIndiceAPartirDeNom(deuxiemeNom);
+            indiceDeux=groupe.getIndiceAPartirDeNomPersonne(deuxiemeNom);
         }catch(PersonneInconnueException e){
             System.out.println(e.getMessage());
             return ; 

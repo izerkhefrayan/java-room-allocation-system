@@ -8,6 +8,7 @@ import java.util.Scanner;
 
 import projet.exceptions.ChambreIllegalException;
 import projet.exceptions.PersonneInconnueException;
+import projet.exceptions.RelationInvalideException;
 import projet.util.*;
 
 public class Groupe {
@@ -170,7 +171,7 @@ public class Groupe {
         // on recupere l'indice de la personne de la map via ce nom pour pouvoir
         //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
         if(nomPersonneIndice.containsKey(nom)) {
-            throw new PersonneInconnueException("Cette personne n'existe pas");
+            throw new PersonneInconnueException(nom);
         }
         indice = nomPersonneIndice.get(nom);
         boolean erreur = false;
@@ -193,9 +194,51 @@ public class Groupe {
 
     public void remplirChambres(Scanner)
 
-    
+        /**
+     * Demande la saisie de relations entres les personnes existantes
+     * l'utilisteur saisie deux personnes dont il veut les mettres en relations
+     * la relation est ajouter dans Graphrelation
+     * Exception lie a la saisie d'une personne inconnue ou relation invalide sont capturées et traitées
+     * la saisie s'arrete si l'utilisateur rentre "0"
+     * @param sc lire les saisies de l'utilisateur
+     * @see GraphRelation 
+     */
+    public void saisirRelations(Scanner sc) {
+        System.out.println("Saisie des relations entre personnes.");
+        System.out.println("Entrez deux noms de personnes: celui de la premier personne puis celui de la deuxieme personne  puis appuyez sur Entree.");
+        System.out.println("Entrez 0 pour terminer la saisie.");
 
+        while (true) {
+            System.out.print("Personne 1 : ");
+            String premierePersonne = SaisieUtil.lirePremierMot(sc);
 
+            if (premierePersonne.equalsIgnoreCase("0")) {
+                break;
+            }
+
+            System.out.print("Personne 2 : ");
+            String deuxiemePersonne = SaisieUtil.lirePremierMot(sc);
+
+            if (deuxiemePersonne.equalsIgnoreCase("0")) {
+                break;
+            }
+
+            /* traiter l'exception PersonneInconnueException OU RelationInvalideException
+            Si l'exception est soulever dans la methode ajouterRelation() de GrapheRelation 
+            ET continue la saisie */
+            try{
+                graphe.ajouterRelation(getIndiceAPartirDeNomPersonne(premierePersonne), getIndiceAPartirDeNomPersonne(deuxiemePersonne));
+                System.out.println("Relation ajoutee entre " + premierePersonne + " et "
+                    + deuxiemePersonne + ".");
+            }catch(PersonneInconnueException e){
+                System.out.println(e.getMessage());
+                continue;
+            }catch(RelationInvalideException e){
+                System.out.println(e.getMessage());
+                continue;
+            }
+        }
+    }
 
     public boolean chambreEstInitialisee(){
         if(chambres.size()==personnes.size()){
