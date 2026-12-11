@@ -21,6 +21,7 @@ public class Chambre{
         return this.nomChambre;
     }
 
+
     public String toString(){
         return nomChambre;
     }

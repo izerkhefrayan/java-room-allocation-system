@@ -13,6 +13,7 @@ import projet.modele.GraphRelation;
 import projet.modele.Personne;
 import projet.modele.Solution;
 import projet.util.SaisieUtil;
+import projet.modele.Groupe;
 
 /**
  * Point d'entré du porgramme et distribution des chambres
@@ -30,8 +31,7 @@ public class App {
      * creation d'une liste vide de personnes
      * creation d'un graphe pour modeliser les relations
      */
-    private static List<Personne> personnes = new ArrayList<>();
-    private static GraphRelation relations;
+    private static Groupe groupe;
     /**
      * lancemeent du programme
      * @param args le programme a ce stade n'utilise pas les arguements de la ligne de commande
@@ -55,7 +55,10 @@ public class App {
                     saisirRelations(sc);
                     break;
                 case 3:
-                    if (verifierPreferences()) {
+                    remplirChambres(sc);
+                    break;
+                case 4:
+                    if (groupe.verifierPreferences() && remplirChambres()) {
                     try{
                         Solution solution= Solver.SolutionNaive(personnes);
                         lancerMenuAffectation(sc, solution);
@@ -214,51 +217,6 @@ public class App {
         }
     }
 
-    /**
-     * Verifier que chaque personne possede sa liste de preference qui est complete
-     * les personnes a default de preferences sont affichées avec leur probleme ("absente" ou "incomplete")
-     * 
-     * @return true -> si toutes les preferences sont completes pour chaque personnes 
-     *         false -> si il existe au moins une personne avec une liste de preferences non complete
-     */
-    private static boolean verifierPreferences() {
-        List<String> personnesAvecProbleme = new ArrayList<>();
-
-        for (Personne personne : personnes) {
-            int[] preferences = personne.getPreferences();
-            boolean[] dejaSaisie = new boolean[personnes.size() + 1];
-            boolean auMoinsUnePreference = false;
-            boolean complete = true;
-
-            for (int preference : preferences) {
-                if (preference != -1) {
-                    auMoinsUnePreference = true;
-                }
-
-                if (preference < 1 || preference > personnes.size()
-                        || dejaSaisie[preference]) {
-                    complete = false;
-                } else {
-                    dejaSaisie[preference] = true;
-                }
-            }
-
-            if (!complete) {
-                String etat = auMoinsUnePreference ? "incompletes ou invalides" : "absentes";
-                personnesAvecProbleme.add(personne.getNom() + " (" + etat + ")");
-            }
-        }
-
-        if (personnesAvecProbleme.isEmpty()) {
-            System.out.println("Verification terminee : chaque personne possede une liste complete de preferences.");
-            return true;
-        } else {
-            System.out.println("Probleme de preferences pour : "
-                    + String.join(", ", personnesAvecProbleme) + ".");
-            System.out.println("Veuillez completer les preferences avant de terminer.");
-            return false;
-        }
-    }
 
 
     /**

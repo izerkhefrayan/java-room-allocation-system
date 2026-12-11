@@ -82,7 +82,8 @@ public class Solution {
             sb.append("Attribution de la chambre ").append(g.getChambre(solution[i])).append(" a la personne ").append(g.getPersonne(i).getNom()).append("\n");
         }
         return sb.toString();
-      }
+    }
+    
     //to string ici affiche la solution et les numero (moins lisible)
     public String toString() {
     StringBuilder sb = new StringBuilder("la solution est : \n");

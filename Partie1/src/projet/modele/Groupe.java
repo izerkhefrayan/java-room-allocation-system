@@ -1,11 +1,14 @@
 package projet.modele;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 
 import projet.exceptions.ChambreIllegalException;
 import projet.exceptions.PersonneInconnueException;
+import projet.util.*;
 
 public class Groupe {
 
@@ -13,7 +16,7 @@ public class Groupe {
     private Map<String, Integer> nomPersonneIndice;
     private GraphRelation graphe;
     private List<Chambre> chambres;
-    private Map<Chambre,Integer> nomChambreIndice;
+    private Map<String,Integer> nomChambreIndice;
 
 
     public Groupe(List<Personne> personnes , List<Chambre> chambres){
@@ -28,7 +31,7 @@ public class Groupe {
         }
 
         for(int i=0 ; i<chambres.size() ; i++ ){
-            nomPersonneIndice.put(chambres.get(i).getNom(),i);
+            nomChambreIndice.put(chambres.get(i).getNom(),i);
         }
 
     }
@@ -92,16 +95,113 @@ public class Groupe {
         this.nomPersonneIndice = nomPersonneIndice;
     }
 
-    public Map<Chambre, Integer> getNomChambreIndice() {
+    public Map<String, Integer> getNomChambreIndice() {
         return this.nomChambreIndice;
     }
 
-    public void setNomChambreIndice(Map<Chambre, Integer> nomChambreIndice) {
+    public void setNomChambreIndice(Map<String, Integer> nomChambreIndice) {
         this.nomChambreIndice = nomChambreIndice;
     } 
 
     public Personne getPersonne(int i ){
         return personnes.get(i);
+    }
+
+    /**
+     * Verifier que chaque personne possede sa liste de preference qui est complete
+     * les personnes a default de preferences sont affichées avec leur probleme ("absente" ou "incomplete")
+     * 
+     * @return true -> si toutes les preferences sont completes pour chaque personnes 
+     *         false -> si il existe au moins une personne avec une liste de preferences non complete
+     */
+    public boolean verifierPreferences() {
+        List<String> personnesAvecProbleme = new ArrayList<>();
+
+        for (Personne personne : personnes) {
+            int[] preferences = personne.getPreferences();
+            boolean[] dejaSaisie = new boolean[personnes.size() + 1];
+            boolean auMoinsUnePreference = false;
+            boolean complete = true;
+
+            for (int preference : preferences) {
+                if (preference != -1) {
+                    auMoinsUnePreference = true;
+                }
+
+                if (preference < 0 || preference > personnes.size()-1
+                        || dejaSaisie[preference]) {
+                    complete = false;
+                } else {
+                    dejaSaisie[preference] = true;
+                }
+            }
+
+            if (!complete) {
+                String etat = auMoinsUnePreference ? "incompletes ou invalides" : "absentes";
+                personnesAvecProbleme.add(personne.getNom() + " (" + etat + ")");
+            }
+        }
+
+        if (personnesAvecProbleme.isEmpty()) {
+            System.out.println("Verification terminee : chaque personne possede une liste complete de preferences.");
+            return true;
+        } else {
+            System.out.println("Probleme de preferences pour : "
+                    + String.join(", ", personnesAvecProbleme) + ".");
+            System.out.println("Veuillez completer les preferences avant de terminer.");
+            return false;
+        }
+    }
+    
+        /**
+     * Saisie les preferences de chambres d'une personne
+     * Le programme est interompue en cas de mauvaise saisie (nom de personne invalide)
+     * La saisie reprend a l'indice ou elle s'est arretée
+     * @param sc lire les saisies de l'utilisateur
+     * @see Personne
+     */
+    public void remplirPreferences(Scanner sc) throws PersonneInconnueException {
+        if(!chambreEstInitialisee()){
+            throw ChambresNonRempliesException("les chambres n'ont pas été initialisées completement")
+        }
+        System.out.println("Saisir le nom de la personne : ");
+        String nom = SaisieUtil.lirePremierMot(sc);
+        int indice;
+        // on recupere l'indice de la personne de la map via ce nom pour pouvoir
+        //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
+        if(nomPersonneIndice.containsKey(nom)) {
+            throw new PersonneInconnueException("Cette personne n'existe pas");
+        }
+        indice = nomPersonneIndice.get(nom);
+        boolean erreur = false;
+        int j=0;
+        /* une boucle pour s'assurer de la bonne saisie d'une relation
+        traitement de l'exception  ChmbreIllegalException si elle est propager  */
+        while(!erreur){
+            try{
+                personnes.get(indice).remplirePreference(sc,j);
+                erreur=true;
+
+            }catch(ChambreIllegalException e){
+                System.out.println(e.getMessage());
+                System.out.println("veillez refaire votre saisie ");
+                j=e.getIndiceArret();
+                
+            }
+        }
+    }
+
+    public void remplirChambres(Scanner)
+
+    
+
+
+
+    public boolean chambreEstInitialisee(){
+        if(chambres.size()==personnes.size()){
+            return true;
+        }
+        return false;
     }
 
     
