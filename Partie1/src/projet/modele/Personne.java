@@ -67,8 +67,8 @@ public class Personne {
             
             System.out.println("Saisissez votre "+(i+1)+"eme preference ");
             input = SaisieUtil.lireEntier(sc);
-            //chambre : 1->n 
-            if((input<1) || (input >preferences.length)) throw new ChambreIllegalException(i);
+            //chambre : 0->n-1 
+            if((input<0) || (input >preferences.length)) throw new ChambreIllegalException(i);
             if(listeChambre.contains(input)) throw new ChambreIllegalException("la chambre saisie fait deja partie des preferences \n veillez ajouter une autre chambre ",i);
             preferences[i] = input;
             listeChambre.add(input);

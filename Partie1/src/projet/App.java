@@ -1,14 +1,10 @@
 package projet;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 import projet.algo.Solver;
-import projet.exceptions.ChambreIllegalException;
-import projet.exceptions.PersonneDoublonException;
+import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
-import projet.exceptions.RelationInvalideException;
 import projet.modele.GraphRelation;
 import projet.modele.Personne;
 import projet.modele.Solution;
@@ -53,15 +49,17 @@ public class App {
                         groupe.remplirPreferences(sc);
                     }catch(PersonneInconnueException e){
                         System.out.println(e.getMessage());
+                    }catch(ChambresNonRempliesException e){
+                        System.out.println(e.getMessage());
                     }
                     break;
                 case 2:
                     groupe.saisirRelations(sc);
                     break;
                 case 3:
-                    if (groupe.verifierPreferences() && remplirChambres()) {
+                    if (groupe.verifierPreferences() && groupe.chambreEstInitialisee()) {
                     try{
-                        Solution solution= Solver.SolutionNaive(personnes);
+                        Solution solution= Solver.SolutionNaive(groupe.getPersonnes());
                         lancerMenuAffectation(sc, solution);
                         sc.close();
                         return;                        
@@ -107,32 +105,9 @@ public class App {
             nombrePersonnes = SaisieUtil.lireEntier(sc);
         }
 
-        personnes = new ArrayList<>();
-        for (int i = 0; i < nombrePersonnes; i++) {
-            System.out.println("Saisir le nom de la personne numero: " + (i + 1));
-            String nom=SaisieUtil.lirePremierMot(sc);
-            personnes.add(new Personne(nom, nombrePersonnes));
-        }
-        //une fois notre liste construire si elle conteint une doublon une excpeiton
-        //va etre levee on recuper l indice j du doublon, on corrige dans personnes
-        //on construit un nouveux graphe jusqu'a ce que il y ai plus de doublon
-        //le seul probleme ici c est que on cree a chaque erreur un nouveux graphe !!!
-        
-        boolean pasDoublon = false;
-        while (!pasDoublon) {
-            try {
-                relations = new GraphRelation(personnes);
-                pasDoublon = true;
-            } catch (PersonneDoublonException e) {
-                System.out.println(e.getMessage());
-                int j = e.getIndice(); //l'indice du premier doublon detect
-                System.out.println("Veuillez ressaisir le nom de la personne numero " + (j + 1));
-                String nom=SaisieUtil.lirePremierMot(sc);
-                personnes.set(j, new Personne(nom, nombrePersonnes));
-                //on remodifer la personne i dans la liste vu que c'est un doublon 
-            }
-        }
-        System.out.println("Structures initialisees pour " + nombrePersonnes + " personnes.");
+        groupe = new Groupe(nombrePersonnes);
+        groupe.remplirPersonnes(sc);
+        groupe.remplirChambres(sc);
     }
 
     /**

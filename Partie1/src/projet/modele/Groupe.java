@@ -9,10 +9,12 @@ import java.util.Scanner;
 import projet.exceptions.ChambreIllegalException;
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.RelationInvalideException;
+import projet.exceptions.ChambresNonRempliesException;
 import projet.util.*;
 
 public class Groupe {
 
+    private int taille;
     private List<Personne> personnes ;
     private Map<String, Integer> nomPersonneIndice;
     private GraphRelation graphe;
@@ -20,20 +22,13 @@ public class Groupe {
     private Map<String,Integer> nomChambreIndice;
 
 
-    public Groupe(List<Personne> personnes , List<Chambre> chambres){
-        this.personnes= personnes;
-        this.chambres=chambres;
+    public Groupe(int n){
+        this.taille= n;
+        this.personnes= new ArrayList<>();
+        this.chambres= new ArrayList<>();
         this.graphe = new GraphRelation();
         this.nomPersonneIndice= new HashMap<>();
         this.nomChambreIndice= new HashMap<>();
-
-        for(int i=0 ; i<personnes.size() ; i++ ){
-            nomPersonneIndice.put(personnes.get(i).getNom(),i);
-        }
-
-        for(int i=0 ; i<chambres.size() ; i++ ){
-            nomChambreIndice.put(chambres.get(i).getNom(),i);
-        }
 
     }
     
@@ -161,17 +156,17 @@ public class Groupe {
      * @param sc lire les saisies de l'utilisateur
      * @see Personne
      */
-    public void remplirPreferences(Scanner sc) throws PersonneInconnueException {
+    public void remplirPreferences(Scanner sc) throws PersonneInconnueException ,ChambresNonRempliesException{
         if(!chambreEstInitialisee()){
-            throw ChambresNonRempliesException("les chambres n'ont pas été initialisées completement")
+            throw new ChambresNonRempliesException("les chambres n'ont pas été initialisées completement");
         }
         System.out.println("Saisir le nom de la personne : ");
         String nom = SaisieUtil.lirePremierMot(sc);
         int indice;
         // on recupere l'indice de la personne de la map via ce nom pour pouvoir
         //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
-        if(nomPersonneIndice.containsKey(nom)) {
-            throw new PersonneInconnueException(nom);
+        if(!nomPersonneIndice.containsKey(nom)) {
+            throw new PersonneInconnueException("Cette personne n'existe pas");
         }
         indice = nomPersonneIndice.get(nom);
         boolean erreur = false;
@@ -192,17 +187,32 @@ public class Groupe {
         }
     }
 
-    public void remplirChambres(Scanner)
+    public void remplirChambres(Scanner sc) {
+        for (int i = 0; i < this.taille; i++) {
+            System.out.println("Saisir le nom de la chambre numero: " + (i + 1));
+            String nom=SaisieUtil.lirePremierMot(sc);
+            while(nomChambreIndice.containsKey(nom)){
+                System.out.println("La chambre que vous voulez ajouter existe deja saisissez en une nouvelle");
+                nom=SaisieUtil.lirePremierMot(sc);
+            }
+            chambres.add(new Chambre(nom));
+            nomChambreIndice.put(nom,i);
+        }
+    }
 
-        /**
-     * Demande la saisie de relations entres les personnes existantes
-     * l'utilisteur saisie deux personnes dont il veut les mettres en relations
-     * la relation est ajouter dans Graphrelation
-     * Exception lie a la saisie d'une personne inconnue ou relation invalide sont capturées et traitées
-     * la saisie s'arrete si l'utilisateur rentre "0"
-     * @param sc lire les saisies de l'utilisateur
-     * @see GraphRelation 
-     */
+    public void remplirPersonnes(Scanner sc) {
+        for (int i = 0; i < this.taille; i++) {
+            System.out.println("Saisir le nom de la personne numero: " + (i + 1));
+            String nom=SaisieUtil.lirePremierMot(sc);
+            while(nomPersonneIndice.containsKey(nom)){
+                System.out.println("La personne que vous voulez ajouter existe deja saisissez en une nouvelle");
+                nom=SaisieUtil.lirePremierMot(sc);
+            }
+            personnes.add(new Personne(nom, this.taille));
+            nomPersonneIndice.put(nom,i);
+        }
+    }
+
     public void saisirRelations(Scanner sc) {
         System.out.println("Saisie des relations entre personnes.");
         System.out.println("Entrez deux noms de personnes: celui de la premier personne puis celui de la deuxieme personne  puis appuyez sur Entree.");
