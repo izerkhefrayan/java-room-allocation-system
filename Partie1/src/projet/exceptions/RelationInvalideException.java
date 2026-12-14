@@ -1,32 +1,32 @@
 package projet.exceptions;
-/**
- * Represente une erreur d'attribution de remplissage dans la matrice d'adjacence de GraphRelation
- * RelationInvalideException
- * @see GraphRelation
- */
-public class RelationInvalideException extends Exception {
-    
-    private int i;
-    private int j;
 
+
+public class RelationInvalideException extends ProjetException {
+
+    private int i = -1;
+    private int j = -1;
 
     public RelationInvalideException(String message, int i, int j) {
-        this.i=i;
-        this.j=j;
         super(message);
+        this.i = i;
+        this.j = j;
     }
 
     public RelationInvalideException(int i, int j) {
-        this.i=i;
-        this.j=j;
         super("La relation est invalide ");
+        this.i = i;
+        this.j = j;
     }
 
-    public int getI(){
+    public RelationInvalideException(String message) {
+        super(message);
+    }
+
+    public int getI() {
         return this.i;
     }
 
-    public int getJ(){
+    public int getJ() {
         return this.j;
     }
 }
