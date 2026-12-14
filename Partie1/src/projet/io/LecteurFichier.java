@@ -186,7 +186,7 @@ private Groupe construireGroupe() throws ProjetException {
         listeChambres.add(new Chambre(nom));
     }
 
-    Groupe groupe = new Groupe(listePersonnes, listeChambres);
+    Groupe groupe = new Groupe(personnes.size());
 
     for (Personne p : listePersonnes) {
         int[] pref = p.getPreferences();
