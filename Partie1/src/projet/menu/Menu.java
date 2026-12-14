@@ -10,6 +10,10 @@ public abstract class Menu {
         this.sc=sc;
     }
 
+    public Scanner getScanner(){
+        return this.sc;
+    }
+
     public final void lancer(){
         boolean fin;
         do{
