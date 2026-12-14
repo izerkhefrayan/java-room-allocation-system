@@ -1,11 +1,7 @@
 package projet.modele;
-import java.util.Scanner;
-import java.util.Set;
 
 import projet.exceptions.ChambreIllegalException;
-import projet.util.SaisieUtil;
 
-import java.util.HashSet;
 
 /**
  * classe representant une personne voulant une chambre 
@@ -47,34 +43,20 @@ public class Personne {
     } 
 
     /**
-     * Cette methode permet de recuperer les saisies de chambre de l'utilisateur et de les stocker dans le tableau preferences 
-     * 
-     * @param sc le scanner permettant de faire les saisies 
-     * @param j indice a partir du quel en commence a remplire la preference 
-     * @throws ChambreIllegalException si la chambre a deja été saisie dans la liste des prefrences ou bien si l'indice de chambre n'est pas entre 1 et le nombre totale de joueurs 
-     * 
-     * @see SaisieUtil 
+     * Enregistre la chambre `chambre` comme preference de rang `rang`.
+     * @throws ChambreIllegalException si la chambre est hors bornes ou deja presente dans les preferences
      */
-    public void remplirePreference(Scanner sc, int j) throws ChambreIllegalException{
-        int input ;
-        Set<Integer> listeChambre=new HashSet<Integer>();
-
-        //Recharger les preferences deja saisie par l'utilisateur
-        for(int i=0;i<j;i++) listeChambre.add(preferences[i]);
-
-        System.out.println("------ Saisie des preferences de la personne "+nom.toString()+" ------\n");
-        for(int i=j;i<preferences.length;i++){
-            
-            System.out.println("Saisissez votre "+(i+1)+"eme preference ");
-            input = SaisieUtil.lireEntier(sc);
-            //chambre : 0->n-1 
-            if((input<0) || (input >preferences.length)) throw new ChambreIllegalException(i);
-            if(listeChambre.contains(input)) throw new ChambreIllegalException("la chambre saisie fait deja partie des preferences \n veillez ajouter une autre chambre ",i);
-            preferences[i] = input;
-            listeChambre.add(input);
+    public void setPreference(int rang, int chambre) throws ChambreIllegalException {
+        if (chambre < 0 || chambre >= preferences.length) {
+            throw new ChambreIllegalException("numero de chambre invalide", rang);
         }
+        for (int i = 0; i < rang; i++) {
+            if (preferences[i] == chambre) {
+                throw new ChambreIllegalException("la chambre fait deja partie des preferences", rang);
+            }
+        }
+        preferences[rang] = chambre;
     }
-
     /**
      * Verifie si toute les pereferences ont été saisies 
      * 

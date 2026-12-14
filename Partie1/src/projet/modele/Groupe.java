@@ -26,7 +26,7 @@ public class Groupe {
         this.taille= n;
         this.personnes= new ArrayList<>();
         this.chambres= new ArrayList<>();
-        this.graphe = new GraphRelation();
+        this.graphe = new GraphRelation(n);
         this.nomPersonneIndice= new HashMap<>();
         this.nomChambreIndice= new HashMap<>();
 
@@ -45,7 +45,7 @@ public class Groupe {
     }
 
     public int getIndiceAPartirDeNomChambre(String nom) throws ChambreIllegalException{
-        Integer i = nomPersonneIndice.get(nom);
+        Integer i = nomChambreIndice.get(nom);
         if (i==null) throw new ChambreIllegalException("la chambre "+nom+" n'existe pas");
         return i ; 
     }
@@ -156,36 +156,31 @@ public class Groupe {
      * @param sc lire les saisies de l'utilisateur
      * @see Personne
      */
-    public void remplirPreferences(Scanner sc) throws PersonneInconnueException ,ChambresNonRempliesException{
-        if(!chambreEstInitialisee()){
+    public void remplirPreferences(Scanner sc) throws PersonneInconnueException, ChambresNonRempliesException {
+        if (!chambreEstInitialisee()) {
             throw new ChambresNonRempliesException("les chambres n'ont pas été initialisées completement");
         }
         System.out.println("Saisir le nom de la personne : ");
         String nom = SaisieUtil.lirePremierMot(sc);
-        int indice;
-        // on recupere l'indice de la personne de la map via ce nom pour pouvoir
-        //ensuite acceder a cette personne dans la liste de personnes (en bas du code)
-        if(!nomPersonneIndice.containsKey(nom)) {
-            throw new PersonneInconnueException("Cette personne n'existe pas");
-        }
-        indice = nomPersonneIndice.get(nom);
-        boolean erreur = false;
-        int j=0;
-        /* une boucle pour s'assurer de la bonne saisie d'une relation
-        traitement de l'exception  ChmbreIllegalException si elle est propager  */
-        while(!erreur){
-            try{
-                personnes.get(indice).remplirePreference(sc,j);
-                erreur=true;
+        Personne p = personnes.get(getIndiceAPartirDeNomPersonne(nom));
 
-            }catch(ChambreIllegalException e){
+        System.out.println("------ Saisie des preferences de " + nom + " ------");
+        int rang = 0;
+        while (rang < taille) {
+            System.out.println("Saisissez votre " + (rang + 1) + "eme preference (nom de chambre) : ");
+            String nomChambre = SaisieUtil.lirePremierMot(sc);
+            try {
+                int numChambre = getIndiceAPartirDeNomChambre(nomChambre); // nom -> numero
+                p.setPreference(rang, numChambre);                         // stockage
+                rang++;                                                    // on avance seulement si tout est OK
+            } catch (ChambreIllegalException e) {
                 System.out.println(e.getMessage());
-                System.out.println("veillez refaire votre saisie ");
-                j=e.getIndiceArret();
-                
+                System.out.println("Veuillez refaire cette saisie.");
             }
         }
     }
+
+    
 
     public void remplirChambres(Scanner sc) {
         for (int i = 0; i < this.taille; i++) {

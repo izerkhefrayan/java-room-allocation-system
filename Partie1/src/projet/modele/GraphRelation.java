@@ -17,12 +17,18 @@ public class GraphRelation {
 
     // un fichier qui contient un doublon dans le nom (meme si c est deux perosnne differente) pose probleme le programme doit immediatement s'arrete!!!!!
     // donc un doublon detecter on leve une excpetion qui sera propager pour etre traiter dans le main!!
-    public GraphRelation(){
+    public GraphRelation(int n ){
         this.adjacence = new HashMap<>();
+        for (int i = 0; i < n; i++) {
+            adjacence.put(i, new HashSet<>());
+        }
     }
     
-    public Set<Integer> getVoisins(int i) { 
-        return adjacence.getOrDefault(i, Collections.emptySet());
+    public Set<Integer> getVoisins(int i) throws IllegalArgumentException{ 
+        if (!adjacence.containsKey(i)) {
+            throw new IllegalArgumentException("Personne inconnue (indice " + i + ")");
+        }
+        return adjacence.get(i);
     }
     
 
@@ -33,30 +39,26 @@ public class GraphRelation {
      * @throws IllegalArgumentException si personne 1 ou personne 2 n'existe pas ca leve une exception
      */ 
     public boolean estJaloux(int i, int j) throws IllegalArgumentException {
-        if (!adjacence.containsKey(i)) {
-            throw new IllegalArgumentException("Personne inconnue (indice " + i + ")");
-        }
-        return adjacence.get(i).contains(j);
+        return getVoisins(i).contains(j);
     }
 
    /**
-    * rajoute une relation dans le graphe de relation entre deux personnes 
-    * @param a String nom de la personne 1
-    * @param b String nom de la personne 2
-    * @throws PersonneInconnueException mettre en relation une personne qui n'existe pas 
-    * @throws RelationInvalideException ajoute une relation illegal : ajouter une relation entre une personne et elle meme
-    */ 
-   public void ajouterRelation(int i , int j ) throws PersonneInconnueException, RelationInvalideException {
-    if (i == j){
-        throw new RelationInvalideException("une personne ne peux pas se detester elle meme",i,j);
+     * Ajoute une relation symetrique entre les personnes d'indices i et j.
+     * @throws PersonneInconnueException si i ou j n'existe pas
+     * @throws RelationInvalideException si i == j ou si la relation existe deja
+     */
+    public void ajouterRelation(int i, int j) throws PersonneInconnueException, RelationInvalideException {
+        if (!adjacence.containsKey(i)) throw new PersonneInconnueException("indice " + i);
+        if (!adjacence.containsKey(j)) throw new PersonneInconnueException("indice " + j);
+        if (i == j) {
+            throw new RelationInvalideException("une personne ne peut pas se detester elle meme", i, j);
+        }
+        if (adjacence.get(i).contains(j)) {
+            throw new RelationInvalideException("la relation existe deja", i, j);
+        }
+        adjacence.get(i).add(j);
+        adjacence.get(j).add(i);
     }
-    if (adjacence.get(i).contains(j)) {
-        throw new RelationInvalideException("la relation exsite deja ",i,j);
-    }
-    /*symetrie de la relation*/
-    adjacence.get(i).add(j);
-    adjacence.get(j).add(i);
-   }
     
 
 }
