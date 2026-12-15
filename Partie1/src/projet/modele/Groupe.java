@@ -6,12 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-import projet.exceptions.ChambreIllegalException;
-import projet.exceptions.PersonneInconnueException;
-import projet.exceptions.PersonneSansPreferenceException;
-import projet.exceptions.PreferencesInvalidesException;
-import projet.exceptions.RelationInvalideException;
-import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.*;
 import projet.util.*;
 
@@ -82,6 +76,10 @@ public class Groupe {
         return chambres.get(i);
     }
 
+    public int getTailleGroupe(){
+        return taille;
+    }
+
     public void setChambres(List<Chambre> chambres) {
         this.chambres = chambres;
     }
@@ -113,7 +111,7 @@ public class Groupe {
      * @return true -> si toutes les preferences sont completes pour chaque personnes 
      *         false -> si il existe au moins une personne avec une liste de preferences non complete
      */
-    public boolean verifierPreferences() {
+    public List<String> verifierPreferences() {
         List<String> personnesAvecProbleme = new ArrayList<>();
 
         for (Personne personne : personnes) {
@@ -140,55 +138,20 @@ public class Groupe {
                 personnesAvecProbleme.add(personne.getNom() + " (" + etat + ")");
             }
         }
-
-        if (personnesAvecProbleme.isEmpty()) {
-            System.out.println("Verification terminee : chaque personne possede une liste complete de preferences.");
-            return true;
-        } else {
-            System.out.println("Probleme de preferences pour : "
-                    + String.join(", ", personnesAvecProbleme) + ".");
-            System.out.println("Veuillez completer les preferences avant de terminer.");
-            return false;
-        }
+        return personnesAvecProbleme;
     }
     
-        /**
-     * Saisie les preferences de chambres d'une personne
-     * Le programme est interompue en cas de mauvaise saisie (nom de personne invalide)
-     * La saisie reprend a l'indice ou elle s'est arretée
-     * @param sc lire les saisies de l'utilisateur
-     * @see Personne
-     */
-    public void remplirPreferences(Scanner sc) throws PersonneInconnueException, ChambresNonRempliesException {
-        if (!chambreEstInitialisee()) {
-            throw new ChambresNonRempliesException("les chambres n'ont pas été initialisées completement");
-        }
-        System.out.println("Saisir le nom de la personne : ");
-        String nom = SaisieUtil.lirePremierMot(sc);
-        Personne p = personnes.get(getIndiceAPartirDeNomPersonne(nom));
-
-        System.out.println("------ Saisie des preferences de " + nom + " ------");
-        int rang = 0;
-        while (rang < taille) {
-            System.out.println("Saisissez votre " + (rang + 1) + "eme preference (nom de chambre) : ");
-            String nomChambre = SaisieUtil.lirePremierMot(sc);
-            try {
-                int numChambre = getIndiceAPartirDeNomChambre(nomChambre); // nom -> numero
-                p.setPreference(rang, numChambre);                         // stockage
-                rang++;                                                    // on avance seulement si tout est OK
-            } catch (ChambreIllegalException e) {
-                System.out.println(e.getMessage());
-                System.out.println("Veuillez refaire cette saisie.");
-            }
-        }
-    }
 
     /**
  * Remplit les preferences d'une personne a partir des noms de chambres,
- * de la plus preferee a la moins preferee.
+ * de la plus preferee a la moins preferee. //menu manuel
  */
     public void remplirPreferences(String nomPersonne, String[] nomsChambres)
-            throws PersonneInconnueException, ChambreIllegalException, PreferencesInvalidesException {
+            throws PersonneInconnueException, ChambreIllegalException, PreferencesInvalidesException, ChambresNonRempliesException {
+
+        if (!chambreEstInitialisee()) {
+            throw new ChambresNonRempliesException("les chambres n'ont pas été initialisées completement");
+        }
 
         int indicePersonne = getIndiceAPartirDeNomPersonne(nomPersonne);  
         int n = chambres.size();
@@ -205,18 +168,18 @@ public class Groupe {
                 throw new ChambreIllegalException("La chambre " + nomsChambres[k] + " apparait plusieurs fois dans les preferences de " + nomPersonne);
             }
             dejaVue[indiceChambre] = true;
-            preferance[k] = indiceChambre + 1;      // convention du modele : chambres numerotees de 1 a n
+            preferance[k] = indiceChambre;      
         }
         personnes.get(indicePersonne).setPreferences(preferance);
     }
 
         /**
-     * Remplit les preferences de toutes les personnes du groupe.
+     * Remplit les preferences de toutes les personnes du groupe. Mode fichier 
      * @param preferencesParPersonne nom de la personne -> ses chambres, de la plus preferee a la moins preferee
      */
     public void remplirPreferences(Map<String, String[]> preferencesParPersonne)
             throws PersonneException, ChambreException,
-                PreferencesException{
+                PreferencesException, ChambresNonRempliesException{
 
         for (Personne p : personnes) {
             String[] nomsChambres = preferencesParPersonne.get(p.getNom());
@@ -228,7 +191,7 @@ public class Groupe {
     }
 
 
-
+/* 
     
 
     public void remplirChambres(Scanner sc) {
@@ -243,55 +206,70 @@ public class Groupe {
             nomChambreIndice.put(nom,i);
         }
     }
+*/
+    //remplir les chmabre et les rajotue a la liste MODE Fichier  
+    public void remplirChambres(String nom) throws ChambreIllegalException {
+        if (chambres.size() >= taille) {
+            throw new ChambreIllegalException("toutes les chambres ont deja ete saisies");
+        }
+        if (nomChambreIndice.containsKey(nom)) {
+            throw new ChambreIllegalException("la chambre " + nom + " existe deja");
+        }
+        nomChambreIndice.put(nom, chambres.size());
+        chambres.add(new Chambre(nom));
+    }
 
-    public void remplirPersonnes(Scanner sc) {
-        for (int i = 0; i < this.taille; i++) {
-            System.out.println("Saisir le nom de la personne numero: " + (i + 1));
-            String nom=SaisieUtil.lirePremierMot(sc);
-            while(nomPersonneIndice.containsKey(nom)){
-                System.out.println("La personne que vous voulez ajouter existe deja saisissez en une nouvelle");
-                nom=SaisieUtil.lirePremierMot(sc);
-            }
-            personnes.add(new Personne(nom, this.taille));
-            nomPersonneIndice.put(nom,i);
+    public void remplirChambres(List<String> chambres) throws ChambreException{
+        for (String chambre: chambres){
+            remplirChambres(chambre);
         }
     }
 
-    public void saisirRelations(Scanner sc) {
-        System.out.println("Saisie des relations entre personnes.");
-        System.out.println("Entrez deux noms de personnes: celui de la premier personne puis celui de la deuxieme personne  puis appuyez sur Entree.");
-        System.out.println("Entrez 0 pour terminer la saisie.");
 
-        while (true) {
-            System.out.print("Personne 1 : ");
-            String premierePersonne = SaisieUtil.lirePremierMot(sc);
-
-            if (premierePersonne.equalsIgnoreCase("0")) {
-                break;
-            }
-
-            System.out.print("Personne 2 : ");
-            String deuxiemePersonne = SaisieUtil.lirePremierMot(sc);
-
-            if (deuxiemePersonne.equalsIgnoreCase("0")) {
-                break;
-            }
-
-            /* traiter l'exception PersonneInconnueException OU RelationInvalideException
-            Si l'exception est soulever dans la methode ajouterRelation() de GrapheRelation 
-            ET continue la saisie */
-            try{
-                graphe.ajouterRelation(getIndiceAPartirDeNomPersonne(premierePersonne), getIndiceAPartirDeNomPersonne(deuxiemePersonne));
-                System.out.println("Relation ajoutee entre " + premierePersonne + " et "
-                    + deuxiemePersonne + ".");
-            }catch(PersonneInconnueException e){
-                System.out.println(e.getMessage());
-                continue;
-            }catch(RelationInvalideException e){
-                System.out.println(e.getMessage());
-                continue;
-            }
+        /**
+     * Ajoute une personne au groupe.
+     *
+     * @param nom nom de la personne
+     * @throws PersonneException si une personne porte déjà ce nom
+     *                           ou si le groupe a déjà toutes ses personnes
+     */
+    public void remplirPersonnes(String nom) throws PersonneException {
+        if (personnes.size() >= taille) {
+            throw new PersonnesCompletesException();
         }
+        if (nomPersonneIndice.containsKey(nom)) {
+            throw new PersonneDoublonException("la personne " + nom + " existe deja");
+        }
+        nomPersonneIndice.put(nom, personnes.size());
+        personnes.add(new Personne(nom, taille));
+    }
+
+    /**
+     * Ajoute plusieurs personnes au groupe, dans l'ordre de la liste.
+     *
+     * @param noms noms des personnes
+     * @throws PersonneException 
+     */
+    public void remplirPersonnes(List<String> noms) throws PersonneException {
+        for (String nom : noms) {
+            remplirPersonnes(nom);   // réutilise la version pour un nom
+        }
+    }
+
+    /**
+     * Ajoute une relation entre deux personnes.
+     *
+     * @param nom1 nom de la personne 1
+     * @param nom2 nom de la deuxième personne
+     * @throws PersonneInconnueException si un des deux noms est inconnu
+     * @throws RelationInvalideException si la relation a saisir est incorrect
+     */
+    public void ajouterRelation(String nom1, String nom2) throws PersonneInconnueException, RelationInvalideException {
+        graphe.ajouterRelation(getIndiceAPartirDeNomPersonne(nom1), getIndiceAPartirDeNomPersonne(nom2));
+    }
+
+    public void saisirRelation(){
+
     }
 
     public boolean chambreEstInitialisee(){
