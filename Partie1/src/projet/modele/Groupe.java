@@ -8,8 +8,11 @@ import java.util.Scanner;
 
 import projet.exceptions.ChambreIllegalException;
 import projet.exceptions.PersonneInconnueException;
+import projet.exceptions.PersonneSansPreferenceException;
+import projet.exceptions.PreferencesInvalidesException;
 import projet.exceptions.RelationInvalideException;
 import projet.exceptions.ChambresNonRempliesException;
+import projet.exceptions.*;
 import projet.util.*;
 
 public class Groupe {
@@ -179,6 +182,52 @@ public class Groupe {
             }
         }
     }
+
+    /**
+ * Remplit les preferences d'une personne a partir des noms de chambres,
+ * de la plus preferee a la moins preferee.
+ */
+    public void remplirPreferences(String nomPersonne, String[] nomsChambres)
+            throws PersonneInconnueException, ChambreIllegalException, PreferencesInvalidesException {
+
+        int indicePersonne = getIndiceAPartirDeNomPersonne(nomPersonne);  
+        int n = chambres.size();
+
+        if (nomsChambres.length != n) {
+            throw new PreferencesInvalidesException("Il faut " + n + " chambres pour " + nomPersonne  + ", mais " + nomsChambres.length + " ont ete donnees");
+        }
+
+        int[] preferance = new int[n];
+        boolean[] dejaVue = new boolean[n];
+        for (int k = 0; k < n; k++) {
+            int indiceChambre = getIndiceAPartirDeNomChambre(nomsChambres[k]);   // leve ChambreIllegalException
+            if (dejaVue[indiceChambre]) {
+                throw new ChambreIllegalException("La chambre " + nomsChambres[k] + " apparait plusieurs fois dans les preferences de " + nomPersonne);
+            }
+            dejaVue[indiceChambre] = true;
+            preferance[k] = indiceChambre + 1;      // convention du modele : chambres numerotees de 1 a n
+        }
+        personnes.get(indicePersonne).setPreferences(preferance);
+    }
+
+        /**
+     * Remplit les preferences de toutes les personnes du groupe.
+     * @param preferencesParPersonne nom de la personne -> ses chambres, de la plus preferee a la moins preferee
+     */
+    public void remplirPreferences(Map<String, String[]> preferencesParPersonne)
+            throws PersonneException, ChambreException,
+                PreferencesException{
+
+        for (Personne p : personnes) {
+            String[] nomsChambres = preferencesParPersonne.get(p.getNom());
+            if (nomsChambres == null) {
+                throw new PersonneSansPreferenceException(p.getNom());   // personne absente de la map
+            }
+            remplirPreferences(p.getNom(), nomsChambres);                // la methode pour une personne
+        }
+    }
+
+
 
     
 

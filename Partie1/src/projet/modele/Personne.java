@@ -69,5 +69,9 @@ public class Personne {
         return true;
     }
 
+    public void setPreferences(int[] preferances){
+        this.preferences=preferances;
+    }
+
 
 }

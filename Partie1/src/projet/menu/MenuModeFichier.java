@@ -5,9 +5,9 @@ import projet.modele.Solution;
 
 public class MenuModeFichier extends Menu{
 
-    public final static int NOMBREOPTION = 4;
-    public Groupe groupe;
-    public Solution solutionActuelle;
+    private final static int NOMBREOPTION = 4;
+    private Groupe groupe;
+    private Solution solutionActuelle;
 
     public MenuModeFichier(Scanner sc, Groupe groupe){
         super(sc);
