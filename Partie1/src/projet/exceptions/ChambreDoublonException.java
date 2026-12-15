@@ -1,7 +1,7 @@
 package projet.exceptions;
 
 /**
- * Deux chambres portent le meme nom.
+ * Deux chambres squi portent le meme nom.
  */
 public class ChambreDoublonException extends ChambreException {
 

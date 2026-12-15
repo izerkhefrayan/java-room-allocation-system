@@ -176,6 +176,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
 
 private Groupe construireGroupe() throws ProjetException {
     int n = personnes.size();
+    Groupe groupe = new Groupe(n);
 
     List<Personne> listePersonnes = new ArrayList<>();
     for (String nom : personnes) {
@@ -186,15 +187,10 @@ private Groupe construireGroupe() throws ProjetException {
         listeChambres.add(new Chambre(nom));
     }
 
-    Groupe groupe = new Groupe(personnes.size());
-
-    for (Personne p : listePersonnes) {
-        int[] pref = p.getPreferences();
-        String[] choix = preferences.get(p.getNom());
-        for (int k = 0; k < n; k++) {
-            pref[k] = groupe.getIndiceAPartirDeNomChambre(choix[k]) + 1; // chambres numerotees de 1 a n
-        }
-    }
+    groupe.setPersonnes(listePersonnes);
+    groupe.setChambres(listeChambres);
+    groupe.remplirPreferences(preferences);
+    
     for (String[] paire : detestes) {
         int i = groupe.getIndiceAPartirDeNomPersonne(paire[0]);
         int j = groupe.getIndiceAPartirDeNomPersonne(paire[1]);

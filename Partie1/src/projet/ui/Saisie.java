@@ -88,6 +88,58 @@ public class Saisie {
         }
     }
 
+        /**
+     * Saisit les noms des personnes.
+     * Redemande le nom si la personne existe déjà.
+     *
+     * @param g groupe à remplir
+     */
+    public void saisirPersonnes(Groupe g) {
+        int i = 0;
+        while (i < g.getTailleGroupe()) {
+            String nom = lireNom("personne", i + 1);
+            try {
+                g.remplirPersonnes(nom);   
+                i++;                       // on avance seulement si l'ajout a réussi
+            } catch (PersonneException e) {
+                System.out.println(e.getMessage());
+                System.out.println("Veuillez saisir un autre nom.");
+            }
+        }
+    }
+
+
+        /**
+     * Lit un entier entre min et max, en redemandant tant que la saisie est invalide.
+     * @param min borne basse incluse
+     * @param max borne haute incluse
+     * @return l'entier saisi
+     */
+    public int lireChoix(int min, int max) {
+        System.out.println("Quel est votre choix ? (entier entre (" + min + ") et (" + max + "))");
+        int choix = SaisieUtil.lireEntier(sc);
+        while (choix < min || choix > max) {
+            System.out.println("Votre choix doit etre un entier entre (" + min + ") et (" + max + ")");
+            choix = SaisieUtil.lireEntier(sc);
+        }
+        return choix;
+    }
+
+        /**
+     * Demande un nom de personne et le lit.
+     * @param question texte affiché, par exemple "Nom de la premiere personne : "
+     * @return le nom saisi
+     */
+    public String lireNomPersonne(String question) {
+        System.out.print(question);
+        return SaisieUtil.lirePremierMot(sc);
+    }
+
+    public int lireEntier(){
+        return SaisieUtil.lireEntier(sc);
+    }
+
+
 
 
 

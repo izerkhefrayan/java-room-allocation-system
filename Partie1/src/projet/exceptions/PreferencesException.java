@@ -7,7 +7,4 @@ public abstract class PreferencesException extends ProjetException {
         super(message);
     }
 
-    public PreferencesException(String message, Throwable cause) {
-        super(message, cause);
-    }
 }

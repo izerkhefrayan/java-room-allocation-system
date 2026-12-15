@@ -6,14 +6,15 @@ import projet.exceptions.PersonneInconnueException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.util.SaisieUtil;
+import projet.ui.*;
 
 public class MenuAffectation extends Menu {
 
     private final Groupe groupe;
     private final Solution solution;
 
-    public MenuAffectation(Scanner sc, Groupe groupe, Solution solution) {
-        super(sc);
+    public MenuAffectation(Saisie saisie, Groupe groupe, Solution solution) {
+        super(saisie);
         this.groupe = groupe;
         this.solution = solution;
         System.out.println("\nPremiere solution naive :");
@@ -61,10 +62,8 @@ public class MenuAffectation extends Menu {
 
     private void echangerChambres() {
         try {
-            System.out.print("Nom de la premiere personne : ");
-            int i = groupe.getIndiceAPartirDeNomPersonne(SaisieUtil.lirePremierMot(getScanner()));
-            System.out.print("Nom de la deuxieme personne : ");
-            int j = groupe.getIndiceAPartirDeNomPersonne(SaisieUtil.lirePremierMot(getScanner()));
+            int i = groupe.getIndiceAPartirDeNomPersonne(getSaisie().lireNomPersonne("Nom de la premiere personne"));
+            int j = groupe.getIndiceAPartirDeNomPersonne(getSaisie().lireNomPersonne("Nom de la premiere personne"));
             solution.echangerChambres(i, j);
         } catch (PersonneInconnueException e) {
             System.out.println(e.getMessage());

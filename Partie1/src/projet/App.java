@@ -5,31 +5,32 @@ import java.util.Scanner;
 import projet.menu.MenuModeManuel;
 import projet.modele.Groupe;
 import projet.util.SaisieUtil;
+import projet.ui.Saisie;
 
 public class App {
-
     public static void main(String[] args) {
-        try (Scanner sc = new Scanner(System.in)) {
-            Groupe groupe = creerGroupe(sc);
-            new MenuModeManuel(sc, groupe).lancer();
-        }
+        Scanner sc=new Scanner(System.in);
+        Saisie saisie = new Saisie(sc);
+        Groupe groupe = creerGroupe(saisie);
+            new MenuModeManuel(saisie, groupe).lancer();
     }
 
-    private static Groupe creerGroupe(Scanner sc) {
+
+    private static Groupe creerGroupe(Saisie saisie) {
         System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
-        int n = SaisieUtil.lireEntier(sc);
+        int n = saisie.lireEntier();
         while (n < 1) {
             System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
-            n = SaisieUtil.lireEntier(sc);
+            n = saisie.lireEntier();
         }
         Groupe groupe = new Groupe(n);
-        groupe.remplirPersonnes(sc);
-        groupe.remplirChambres(sc);
+        saisie.saisirPersonnes(groupe);
+        saisie.saisirChambres(groupe);
         return groupe;
     }
-}
 
-/*
+}
+/* 
 package projet;
 
 import java.io.IOException;

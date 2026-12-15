@@ -8,13 +8,14 @@ import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
+import projet.ui.Saisie;
 
 public class MenuModeManuel extends Menu {
 
     private final Groupe groupe;
 
-    public MenuModeManuel(Scanner sc, Groupe groupe) {
-        super(sc);
+    public MenuModeManuel(Saisie saisie, Groupe groupe) {
+        super(saisie);
         this.groupe = groupe;
     }
 
@@ -37,14 +38,10 @@ public class MenuModeManuel extends Menu {
     protected boolean executer(int choix) {
         switch (choix) {
             case 1:
-                try {
-                    groupe.remplirPreferences(getScanner());
-                } catch (PersonneInconnueException | ChambresNonRempliesException e) {
-                    System.out.println(e.getMessage());
-                }
+                getSaisie().saisirPreferences(groupe);
                 return false;
             case 2:
-                groupe.saisirRelations(getScanner());
+                getSaisie().saisirRelations(groupe);
                 return false;
             case 3:
                 return lancerAffectation();
@@ -56,12 +53,12 @@ public class MenuModeManuel extends Menu {
 
     /** @return true si le menu d'affectation a ete lance (et termine), false si la saisie n'est pas prete */
     private boolean lancerAffectation() {
-        if (!groupe.verifierPreferences() || !groupe.chambreEstInitialisee()) {
+        if (!groupe.verifierPreferences().isEmpty() || !groupe.chambreEstInitialisee()) {
             return false; // on reste dans le menu principal
         }
         try {
             Solution solution = Solver.SolutionNaive(groupe.getPersonnes());
-            new MenuAffectation(getScanner(), groupe, solution).lancer();
+            new MenuAffectation(getSaisie(), groupe, solution).lancer();
             return true;
         } catch (PersonneSansPreferenceException e) {
             System.out.println(e.getMessage());
