@@ -4,10 +4,14 @@ import java.util.Scanner;
 
 public abstract class Menu {
 
-    private Scanner sc;
+    private final Scanner sc;
 
     public Menu(Scanner sc){
         this.sc=sc;
+    }
+
+    protected Scanner getScanner(){
+        return this.sc;
     }
 
     public final void lancer(){
@@ -32,9 +36,9 @@ public abstract class Menu {
         return choix;
     }
 
-    public abstract int getNombreOption();
+    protected abstract int getNombreOption();
 
-    public abstract boolean executer(int choix);
+    protected abstract boolean executer(int choix);
 
 
 }

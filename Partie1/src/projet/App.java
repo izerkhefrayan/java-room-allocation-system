@@ -1,189 +1,90 @@
 package projet;
+
 import java.util.Scanner;
 
-import projet.algo.Solver;
-import projet.exceptions.ChambresNonRempliesException;
-import projet.exceptions.PersonneInconnueException;
-import projet.exceptions.PersonneSansPreferenceException;
-import projet.modele.GraphRelation;
-import projet.modele.Personne;
-import projet.modele.Solution;
-import projet.util.SaisieUtil;
+import projet.menu.MenuModeManuel;
 import projet.modele.Groupe;
-
-/**
- * Point d'entré du porgramme et distribution des chambres
- * deroulement du programme
- * -> choix du nombre de personnes
- * -> choix des relations d'attribution entre personnes
- * -> affichage d'une solution 
- * -> possibilté de changement de la solution proposée 
- * -> calcule de cout pour chaque solution proposée
- */
+import projet.util.SaisieUtil;
 
 public class App {
 
-    /** 
-     * creation d'une liste vide de personnes
-     * creation d'un graphe pour modeliser les relations
-     */
-    private static Groupe groupe;
-    /**
-     * lancemeent du programme
-     * @param args le programme a ce stade n'utilise pas les arguements de la ligne de commande
-     */
     public static void main(String[] args) {
-
-        //Scanner utilisé pour lire la saisie de l'utilisateur dans le clavier 
-        Scanner sc = new Scanner(System.in);
-
-        initialiserStructures(sc);
-
-        while (true) {
-            afficherMenu();
-            int choix = SaisieUtil.lireEntier(sc);
-
-            switch (choix) {
-                case 1:
-                    try{
-                        groupe.remplirPreferences(sc);
-                    }catch(PersonneInconnueException e){
-                        System.out.println(e.getMessage());
-                    }catch(ChambresNonRempliesException e){
-                        System.out.println(e.getMessage());
-                    }
-                    break;
-                case 2:
-                    groupe.saisirRelations(sc);
-                    break;
-                case 3:
-                    if (groupe.verifierPreferences() && groupe.chambreEstInitialisee()) {
-                    try{
-                        Solution solution= Solver.SolutionNaive(groupe.getPersonnes());
-                        lancerMenuAffectation(sc, solution);
-                        sc.close();
-                        return;                        
-                    }catch(PersonneSansPreferenceException e){
-                        System.out.println(e.getMessage());
-                    }
-
-                    }
-                    break;
-                default:
-                    System.out.println("Choix invalide. Veuillez reessayer.");
-            }
+        try (Scanner sc = new Scanner(System.in)) {
+            Groupe groupe = creerGroupe(sc);
+            new MenuModeManuel(sc, groupe).lancer();
         }
     }
 
-    /**
-     * Affiche le menu principale dans le terminal de saisie
-     */
-    private static void afficherMenu() {
-        System.out.println("\n========================================");
-        System.out.println("            MENU PRINCIPAL");
-        System.out.println("========================================");
-        System.out.println("1 - Ajouter les preferences d'une personne");
-        System.out.println("2 - Ajouter une relation entre deux personnes");
-        System.out.println("3 - Fin");
-        System.out.print("Votre choix : ");
-    }
-
-    /**
-     * Demande a l'utilisateur de saisir le nombre de personnes
-     * Verifie la saisie 
-     * Cree et initialise des objets de la classe Personne
-     * Cree et initalise un objet de la classe GraphRelation
-     * @param sc lire les saisies de l'utilisateur 
-     * @see Personne
-     * @see GraphRelation
-     */
-    private static void initialiserStructures(Scanner sc) {
-        System.out.print("Entrer le nombre de personnes presente dans le groupe: ");
-        int nombrePersonnes = SaisieUtil.lireEntier(sc);
-        while (nombrePersonnes < 1) {
+    private static Groupe creerGroupe(Scanner sc) {
+        System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
+        int n = SaisieUtil.lireEntier(sc);
+        while (n < 1) {
             System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
-            nombrePersonnes = SaisieUtil.lireEntier(sc);
+            n = SaisieUtil.lireEntier(sc);
         }
-
-        groupe = new Groupe(nombrePersonnes);
+        Groupe groupe = new Groupe(n);
         groupe.remplirPersonnes(sc);
         groupe.remplirChambres(sc);
-    }
-
-    /**
-     * Affiche une solution d'affectation de chambres calculer par l'algorithme solutionNaive de la classe Solver
-     * possibilité d'afficher le cout pour chaque solution propose (le cout etant le nombre de personnes jalouses)
-     * possibilité de permuter l'attribution de deux chambres a deux personnes   
-     * @param sc lire les saisies au clavier
-     * @param solution la solution de depart qui peut etre modifier par les echanges et permutations d'affectation
-     * @see Solver
-     */
-    private static void lancerMenuAffectation(Scanner sc, Solution solution) {
-        System.out.println("\nPremiere solution naive :");
-        System.out.println(solution.afficher(groupe));
-
-        while (true) {
-            System.out.println("\n========================================");
-            System.out.println("          MENU D'AFFECTATION");
-            System.out.println("========================================");
-            System.out.println("1 - Echanger les chambres de deux personnes");
-            System.out.println("2 - Afficher le nombre de personnes jalouses");
-            System.out.println("3 - Fin");
-            System.out.print("Votre choix : ");
-
-            int choix = SaisieUtil.lireEntier(sc);
-            switch (choix) {
-                case 1:
-                    echangerChambres(sc, solution);
-                    System.out.println(solution.afficher(groupe));
-                    break;
-                case 2:
-                    try {
-                        System.out.println("Nombre de personnes jalouses : "
-                        + solution.calculerCout(groupe));
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Erreur : "+ e.getMessage());
-                    }
-                    System.out.println(solution.afficher(groupe));
-                    break;
-                case 3:
-                    System.out.println("Fin du programme.");
-                    return;
-                default:
-                    System.out.println("Choix incorrect. Veuillez choisir 1, 2 ou 3.");
-            }
-        }
-    }
-
-
-    /**
-     * Interface pour demander le nom de deux personnes et changer leurs chambres 
-     * en passant par la methode echangerChambre de la classe Solution 
-     * @param sc lire les saisies au clavier
-     * @param solution la solution sur laquelles les chambres seront echangées
-     * @see Solution
-     */
-    private static void echangerChambres(Scanner sc, Solution solution) {
-        System.out.print("Nom de la premiere personne : ");
-        String premierNom = SaisieUtil.lirePremierMot(sc);
-        int indiceUn;
-        /* une Exception PeronneInconnueException est capturée et traitée
-        si la personne dont on veut lui changer de chambre n'existe pas ou inconnue */
-        try{
-            indiceUn=groupe.getIndiceAPartirDeNomPersonne(premierNom);
-        }catch(PersonneInconnueException e){
-            System.out.println(e.getMessage());
-            return;
-        }
-        System.out.print("Nom de la deuxieme personne : ");
-        String deuxiemeNom = SaisieUtil.lirePremierMot(sc);
-        int indiceDeux;
-        try{
-            indiceDeux=groupe.getIndiceAPartirDeNomPersonne(deuxiemeNom);
-        }catch(PersonneInconnueException e){
-            System.out.println(e.getMessage());
-            return ; 
-        }
-        solution.echangerChambres(indiceDeux, indiceUn);
+        return groupe;
     }
 }
+
+/*
+package projet;
+
+import java.io.IOException;
+import java.util.Scanner;
+
+import projet.menu.Menu;
+import projet.menu.MenuModeFichier;
+import projet.menu.MenuModeManuel;
+import projet.modele.Groupe;
+import projet.util.SaisieUtil;
+
+public class App {
+
+    public static void main(String[] args) {
+        try (Scanner sc = new Scanner(System.in)) {
+            Menu menu;
+
+            if (args.length > 0) {
+                // Mode fichier : args[0] est le chemin du fichier
+                Groupe groupe;
+                try {
+                    groupe = chargerGroupeDepuisFichier(args[0]);
+                } catch (IOException e) {
+                    System.out.println("Impossible de lire le fichier " + args[0] + " : " + e.getMessage());
+                    return;
+                }
+                menu = new MenuModeFichier(sc, groupe);
+            } else {
+                // Mode manuel : saisie au clavier
+                Groupe groupe = creerGroupeManuellement(sc);
+                menu = new MenuModeManuel(sc, groupe);
+            }
+
+            menu.lancer();
+        }
+    }
+
+    //Construit le groupe en interrogeant l'utilisateur (mode manuel). 
+    private static Groupe creerGroupeManuellement(Scanner sc) {
+        System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
+        int n = SaisieUtil.lireEntier(sc);
+        while (n < 1) {
+            System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
+            n = SaisieUtil.lireEntier(sc);
+        }
+        Groupe groupe = new Groupe(n);
+        groupe.remplirPersonnes(sc);
+        groupe.remplirChambres(sc);
+        return groupe;
+    }
+
+    // Construit le groupe a partir d'un fichier (mode fichier). A coder. 
+    private static Groupe chargerGroupeDepuisFichier(String chemin) throws IOException {
+        // TODO : lire le fichier, creer le Groupe, remplir personnes, chambres, relations et preferences
+        throw new UnsupportedOperationException("lecture de fichier non codee");
+    }
+}
+ */
