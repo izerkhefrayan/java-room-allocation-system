@@ -26,18 +26,16 @@ public class Saisie {
 
 
     public void saisirPreferences(Groupe g) {
-        System.out.println("Nom de la personne : ");
-        String nomPersonne = SaisieUtil.lirePremierMot(sc);
         int taille=g.getTailleGroupe();
+        System.out.println("Saisir une personne suivie de ses preferences (exemple : A 1 2 3) : ");
+        String [] mots = SaisieUtil.lireNMots(sc, taille+1);
         String[] chambres = new String[taille];
         for (int i = 0; i < taille; i++) {
-            System.out.println("Préférence numéro " + (i + 1) + " : ");
-            String chambre = SaisieUtil.lirePremierMot(sc);
-            chambres[i]=chambre;
+            chambres[i]=mots[i+1];
         }
 
         try {
-            g.remplirPreferences(nomPersonne,chambres);
+            g.remplirPreferences(mots[0],chambres);
         } catch (ChambresNonRempliesException |
                 PersonneInconnueException |
                 ChambreIllegalException |
@@ -68,7 +66,7 @@ public class Saisie {
     }
 
         /**
-     * Saisit des relations (deux noms à chaque tour) jusqu'à la saisie de 0.
+     * Saisit des relations (deux noms à chaque tour)
      * @param g groupe dans lequel ajouter les relations
      */
     public void saisirRelations(Groupe g) {
@@ -123,6 +121,25 @@ public class Saisie {
             choix = SaisieUtil.lireEntier(sc);
         }
         return choix;
+    }
+
+
+     /**
+     * Demande le nombre de personnes, puis les noms des personnes et des chambres,
+     * et construit le groupe correspondant (mode manuel).
+     * @return le groupe construit
+     */
+    public Groupe saisirGroupe() {
+        System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
+        int n = lireEntier();
+        while (n < 1) {
+            System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
+            n = lireEntier();
+        }
+        Groupe groupe = new Groupe(n);
+        saisirPersonnes(groupe);
+        saisirChambres(groupe);
+        return groupe;
     }
 
         /**

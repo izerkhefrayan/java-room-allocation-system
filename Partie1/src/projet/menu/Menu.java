@@ -1,7 +1,7 @@
 package projet.menu;
-import projet.util.*;
-import java.util.Scanner;
-import projet.ui.*;
+import projet.modele.Groupe;
+import projet.modele.Solution;
+import projet.ui.Saisie;
 
 public abstract class Menu {
 
@@ -10,8 +10,6 @@ public abstract class Menu {
     public Menu(Saisie saisie){
         this.saisie=saisie;
     }
-
-
 
     public final void lancer(){
         boolean fin;
@@ -22,8 +20,15 @@ public abstract class Menu {
         }while(!fin);
     }
 
-    protected abstract void afficherOptions();
+    protected void afficherAffectation(Groupe groupe, Solution solution) {
+        for (int i = 0; i < groupe.getTailleGroupe(); i++) {
+            String nomPersonne = groupe.getPersonne(i).getNom();
+            String nomChambre = groupe.getChambre(solution.getChambreAttribuee(i)).getNom();
+            System.out.println(nomPersonne + ":" + nomChambre);
+        }
+    }
 
+    protected abstract void afficherOptions();
 
     protected abstract int getNombreOption();
 

@@ -1,22 +1,27 @@
 package projet.menu;
-import java.util.Scanner;
+
+
+import projet.algo.Solver;
+import projet.exceptions.PersonneSansPreferenceException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
+import projet.ui.Saisie;
 
 public class MenuModeFichier extends Menu{
 
     private final static int NOMBREOPTION = 4;
-    private Groupe groupe;
+    private Saisie saisie;
     private Solution solutionActuelle;
+    private final String cheminFichier;
+    private Groupe groupe;
 
-    public MenuModeFichier(Scanner sc, Groupe groupe){
-        super(sc);
+    public MenuModeFichier(Saisie saisie, Groupe groupe, String cheminFichier)throws PersonneSansPreferenceException{
+        super(saisie);
         this.groupe=groupe;
+        this.cheminFichier=cheminFichier;
+        solutionActuelle=Solver.SolutionNaive(groupe.getPersonnes());
     }
 
-    public int nombreOption(){
-        return 4;
-    }
 
     public void afficherOptions() {
         System.out.println("\n===== MENU =====");
@@ -30,27 +35,30 @@ public class MenuModeFichier extends Menu{
         return NOMBREOPTION;
     }
 
-    public boolean executer(int choix){
-        switch(choix){
-            case 0:
-                afficherAffectation();
-                return true;
-            case 1: 
-                resolutionAutomatique();
-                return true;
-            case 2:
-                sauvegarder();
-                return false;
-            default:
-            System.out.println(" Au revoir !");
+public boolean executer(int choix){
+    switch(choix){
+        case 1:
+            afficherAffectationEtCout();
+            return false;
+        case 2:
+            resolutionAutomatique();
+            return false;
+        case 3:
+            sauvegarder();
+            return false;
+        case 4:
+            System.out.println("Au revoir !");
             return true;
-        }
-
+        default:
+            throw new IllegalStateException("Choix inattendu : " + choix);
     }
+}
 
-    public void afficherAffectation (){
-        System.out.println(solutionActuelle.afficher(groupe));
-        System.out.println("le cout pour cette solution est le suivant: "+ solutionActuelle.calculerCout(groupe));
+    /** Option 1 : affiche l'affectation actuelle et son cout. */
+    private void afficherAffectationEtCout() {
+        System.out.print(solutionActuelle.afficher(groupe));
+        System.out.println("Cout de cette affectation (nombre de personnes jalouses) : "
+                + solutionActuelle.calculerCout(groupe));
     }
 
     public void resolutionAutomatique(){
@@ -61,5 +69,11 @@ public class MenuModeFichier extends Menu{
         System.out.println("methode non code");
     }
     
+    public boolean estMemeFichier(String nomFichier){
+        if(nomFichier.equals(cheminFichier)){
+            return false;
+        }
+        return true;
+    }
 
 }

@@ -2,33 +2,38 @@ package projet;
 
 import java.util.Scanner;
 
+import projet.exceptions.ProjetException;
+import projet.io.LecteurFichier;
+import projet.menu.MenuModeFichier;
 import projet.menu.MenuModeManuel;
 import projet.modele.Groupe;
-import projet.util.SaisieUtil;
 import projet.ui.Saisie;
 
 public class App {
+
     public static void main(String[] args) {
-        Scanner sc=new Scanner(System.in);
-        Saisie saisie = new Saisie(sc);
-        Groupe groupe = creerGroupe(saisie);
-            new MenuModeManuel(saisie, groupe).lancer();
-    }
-
-
-    private static Groupe creerGroupe(Saisie saisie) {
-        System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
-        int n = saisie.lireEntier();
-        while (n < 1) {
-            System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
-            n = saisie.lireEntier();
+        try (Scanner sc = new Scanner(System.in)) {
+            Saisie saisie = new Saisie(sc);
+            if (args.length > 0) {
+                lancerModeFichier(args[0], saisie);
+            } else {
+                lancerModeManuel(saisie);
+            }
         }
-        Groupe groupe = new Groupe(n);
-        saisie.saisirPersonnes(groupe);
-        saisie.saisirChambres(groupe);
-        return groupe;
     }
 
+    private static void lancerModeFichier(String chemin, Saisie saisie) {
+        try {
+            Groupe groupe = new LecteurFichier(chemin).lire();
+            new MenuModeFichier(saisie, groupe, chemin).lancer();
+        } catch (ProjetException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
+    }
+
+    private static void lancerModeManuel(Saisie saisie) {
+        new MenuModeManuel(saisie, saisie.saisirGroupe()).lancer();
+    }
 }
 /* 
 package projet;

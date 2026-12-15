@@ -1,5 +1,6 @@
 package projet.util;
 
+import java.util.Arrays;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 /**
@@ -41,10 +42,20 @@ public final class SaisieUtil {
         while (true) {
             String ligne = sc.nextLine().trim();
             if (!ligne.isEmpty()) { //saisie non vide
-                return ligne.split("\\s")[0].toLowerCase(); //lire que la premiere lettre du mot
+                return ligne.split("\\s")[0]; //lire que la premiere lettre du mot
             }
             System.out.print("La saisie ne peut pas etre vide. Reessayez : ");
         }
     }
-    
+
+    public static String[] lireNMots(Scanner sc, int n) {
+        while (true) {
+            String ligne = sc.nextLine().trim();
+            String[] mots = ligne.split("\\s+");
+
+            if (!(ligne.isEmpty() || mots.length < n)) {
+                 return Arrays.copyOf(mots, n); //retourner excatement n elements
+            }
+        }
+    }
 }

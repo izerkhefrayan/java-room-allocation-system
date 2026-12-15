@@ -10,9 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import projet.modele.Chambre;
 import projet.modele.Groupe;
-import projet.modele.Personne;
 import projet.exceptions.*;
 /**
  * Lit un fichier de description de groupe, verifie son contenu et sa validité
@@ -174,29 +172,13 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     }
 }
 
-private Groupe construireGroupe() throws ProjetException {
-    int n = personnes.size();
-    Groupe groupe = new Groupe(n);
-
-    List<Personne> listePersonnes = new ArrayList<>();
-    for (String nom : personnes) {
-        listePersonnes.add(new Personne(nom, n));
+    private Groupe construireGroupe() throws ProjetException {
+        Groupe groupe = new Groupe(personnes.size());
+        groupe.remplirPersonnes(personnes);
+        groupe.remplirChambres(chambres);
+        groupe.remplirPreferences(preferences);
+        groupe.ajouterRelations(detestes);
+        return groupe;
     }
-    List<Chambre> listeChambres = new ArrayList<>();
-    for (String nom : chambres) {
-        listeChambres.add(new Chambre(nom));
-    }
-
-    groupe.setPersonnes(listePersonnes);
-    groupe.setChambres(listeChambres);
-    groupe.remplirPreferences(preferences);
-    
-    for (String[] paire : detestes) {
-        int i = groupe.getIndiceAPartirDeNomPersonne(paire[0]);
-        int j = groupe.getIndiceAPartirDeNomPersonne(paire[1]);
-        groupe.getGraphe().ajouterRelation(i, j);
-    }
-    return groupe;
-}
 
 }

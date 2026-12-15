@@ -268,9 +268,19 @@ public class Groupe {
         graphe.ajouterRelation(getIndiceAPartirDeNomPersonne(nom1), getIndiceAPartirDeNomPersonne(nom2));
     }
 
-    public void saisirRelation(){
-
+    /** 
+     *
+     * @param relations liste de paires de noms {nom1, nom2}
+     * @throws PersonneInconnueException si un des noms est inconnu
+     * @throws RelationInvalideException si une relation est invalide (personne avec elle-meme, doublon)
+     */
+    public void ajouterRelations(List<String[]> relations)
+            throws PersonneInconnueException, RelationInvalideException {
+        for (String[] paire : relations) {
+            ajouterRelation(paire[0], paire[1]);
+        }
     }
+
 
     public boolean chambreEstInitialisee(){
         if(chambres.size()==personnes.size()){

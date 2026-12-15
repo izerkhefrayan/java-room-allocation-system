@@ -1,6 +1,6 @@
 package projet.exceptions;
 
-public class ChambresNonRempliesException extends Exception{
+public class ChambresNonRempliesException extends ChambreException{
     public ChambresNonRempliesException(String message){
         super(message);
     }

@@ -75,11 +75,15 @@ public class Solution {
     }
     
 
+    /**A:1 */
     /** Affichage avec le nom de chaque personne recupere dans le graphe */
     public String afficher(Groupe g) {
-        StringBuilder sb = new StringBuilder("la solution est : \n");
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < solution.length; i++) {
-            sb.append("Attribution de la chambre ").append(g.getChambre(solution[i])).append(" a la personne ").append(g.getPersonne(i).getNom()).append("\n");
+            sb.append(g.getPersonne(i).getNom())
+            .append(":")
+            .append(g.getChambre(solution[i]))
+            .append("\n");
         }
         return sb.toString();
     }

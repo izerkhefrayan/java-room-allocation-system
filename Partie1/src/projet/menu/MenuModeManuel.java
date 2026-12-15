@@ -1,10 +1,9 @@
 package projet.menu;
 
-import java.util.Scanner;
+import java.util.List;
+
 
 import projet.algo.Solver;
-import projet.exceptions.ChambresNonRempliesException;
-import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
@@ -24,9 +23,9 @@ public class MenuModeManuel extends Menu {
         System.out.println("\n========================================");
         System.out.println("            MENU PRINCIPAL");
         System.out.println("========================================");
-        System.out.println("1 - Ajouter les preferences d'une personne");
-        System.out.println("2 - Ajouter une relation entre deux personnes");
-        System.out.println("3 - Terminer la saisie et calculer une solution");
+        System.out.println("1 - Ajouter une relation entre deux personnes");
+        System.out.println("2 - Ajouter les preferences d'une personne");
+        System.out.println("3 - Fin");
     }
 
     @Override
@@ -38,10 +37,10 @@ public class MenuModeManuel extends Menu {
     protected boolean executer(int choix) {
         switch (choix) {
             case 1:
-                getSaisie().saisirPreferences(groupe);
+                getSaisie().saisirRelations(groupe);
                 return false;
             case 2:
-                getSaisie().saisirRelations(groupe);
+                getSaisie().saisirPreferences(groupe);
                 return false;
             case 3:
                 return lancerAffectation();
@@ -53,8 +52,15 @@ public class MenuModeManuel extends Menu {
 
     /** @return true si le menu d'affectation a ete lance (et termine), false si la saisie n'est pas prete */
     private boolean lancerAffectation() {
-        if (!groupe.verifierPreferences().isEmpty() || !groupe.chambreEstInitialisee()) {
-            return false; // on reste dans le menu principal
+        List<String> PersonneAvecProblemes=groupe.verifierPreferences();
+        if (PersonneAvecProblemes.isEmpty()){
+            System.out.println("toutes les preferances n'ont pas étaient remplies");
+            System.out.println("il manque les preferances de : "+String.join(",", PersonneAvecProblemes)+ ".");
+            return false;
+        }
+        if(!groupe.chambreEstInitialisee()) {
+            System.out.println("toutes les chambres n'ont pas étaient initialisées");
+            return false;
         }
         try {
             Solution solution = Solver.SolutionNaive(groupe.getPersonnes());
