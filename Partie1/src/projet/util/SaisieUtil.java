@@ -3,6 +3,8 @@ package projet.util;
 import java.util.Arrays;
 import java.util.InputMismatchException;
 import java.util.Scanner;
+import projet.exceptions.SaisieInvalideException;
+
 /**
  * Classe utilistaire faisant qui sert a traiter les saisies
  *  
@@ -58,5 +60,27 @@ public final class SaisieUtil {
                  return Arrays.copyOf(mots, n); //retourner excatement n elements
             }
         }
+    }
+
+        /**
+     * Lit une ligne entiere (espaces internes conserves) et force l'utilisateur
+     * a ne pas saisir une ligne vide.
+     *
+     * @param sc scanner permettant de recuperer les saisies
+     * @return la ligne saisie, sans les espaces au debut et a la fin
+     */
+    /**
+     * Lit une ligne entiere (espaces internes conserves).
+     *
+     * @param sc scanner permettant de recuperer les saisies
+     * @return la ligne saisie, sans les espaces au debut et a la fin
+     * @throws SaisieInvalideException si la ligne saisie est vide
+     */
+    public static String lireLigne(Scanner sc) throws SaisieInvalideException {
+        String ligne = sc.nextLine().trim();
+        if (ligne.isEmpty()) {
+            throw new SaisieInvalideException("Vous n'avez rien saisi.");
+        }
+        return ligne;
     }
 }
