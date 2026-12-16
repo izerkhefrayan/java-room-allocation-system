@@ -52,7 +52,8 @@ public final class SaisieUtil {
         while (true) {
             String ligne = sc.nextLine().trim();
             String[] mots = ligne.split("\\s+");
-
+            //condition d'entrée dans le if > sortir de laboucle : faut que l'utilisateur 
+            //saisie n ou plus de mots
             if (!(ligne.isEmpty() || mots.length < n)) {
                  return Arrays.copyOf(mots, n); //retourner excatement n elements
             }
