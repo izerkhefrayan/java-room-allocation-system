@@ -142,4 +142,26 @@ public class Saisie {
         return SaisieUtil.lireEntier(sc);
     }
 
+    /**
+     * Demande un nom (ou un chemin) de fichier et le lit.
+     *
+     * @param question texte affiche, par exemple "Nom du fichier de sauvegarde : "
+     * @return le nom saisi
+     * @throws SaisieInvalideException si rien n'a ete saisi
+     */
+    public String lireNomFichier(String question) throws SaisieInvalideException {
+        System.out.print(question);
+        return SaisieUtil.lireLigne(sc);
+    }
+
+    public boolean lireOuiNon(String question) {
+    System.out.print(question + " (o/n) : ");
+    while (true) {
+        String r = SaisieUtil.lirePremierMot(sc).toLowerCase();
+        if (r.equals("o") || r.equals("oui")) return true;
+        if (r.equals("n") || r.equals("non")) return false;
+        System.out.print("Repondez par o ou n : ");
+    }
+    }
+
 }
