@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Scanner;
 
 import projet.exceptions.*;
-import projet.util.*;
 
 public class Groupe {
 
@@ -191,22 +189,7 @@ public class Groupe {
     }
 
 
-/* 
-    
 
-    public void remplirChambres(Scanner sc) {
-        for (int i = 0; i < this.taille; i++) {
-            System.out.println("Saisir le nom de la chambre numero: " + (i + 1));
-            String nom=SaisieUtil.lirePremierMot(sc);
-            while(nomChambreIndice.containsKey(nom)){
-                System.out.println("La chambre que vous voulez ajouter existe deja saisissez en une nouvelle");
-                nom=SaisieUtil.lirePremierMot(sc);
-            }
-            chambres.add(new Chambre(nom));
-            nomChambreIndice.put(nom,i);
-        }
-    }
-*/
     //remplir les chmabre et les rajotue a la liste MODE Fichier  
     public void remplirChambres(String nom) throws ChambreIllegalException {
         if (chambres.size() >= taille) {
