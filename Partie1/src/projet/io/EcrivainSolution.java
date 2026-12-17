@@ -3,6 +3,9 @@ package projet.io;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import projet.exceptions.FichierException;
 import projet.modele.Groupe;
@@ -22,16 +25,26 @@ public class EcrivainSolution {
      * @throws FichierException si le fichier ne peut pas etre cree ou ecrit
      */
     public void ecrire(Groupe groupe, Solution solution) throws FichierException {
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(chemin))) {
-            ecrirePersonnes(bw, groupe);
-            ecrireChambres(bw, groupe, solution);
-            ecrireDetestes(bw, groupe);
-            ecrirePreferences(bw, groupe);
-        } catch (IOException e) {
-            throw new FichierException("Impossible d'ecrire dans le fichier " + chemin
-                    + ": verifiez que le dossier existe et que vous avez le droit d'y ecrire", e);
+        Path fichier = Paths.get(chemin);
+        try {
+        Path parent = fichier.toAbsolutePath().getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
         }
+    } catch (IOException e) {
+        throw new FichierException("Erreur de création du dossier", e);
     }
+
+    try (BufferedWriter bw = Files.newBufferedWriter(fichier)) {
+        ecrirePersonnes(bw, groupe);
+        ecrireChambres(bw, groupe, solution);
+        ecrireDetestes(bw, groupe);
+        ecrirePreferences(bw, groupe);
+    } catch (IOException e) {
+            throw new FichierException("Erreur d'écriture", e);
+    }
+}
 
     private void ecrirePersonnes(BufferedWriter bw, Groupe groupe) throws IOException {
        for (int i = 0; i < groupe.getTailleGroupe(); i++) {
@@ -75,5 +88,6 @@ public class EcrivainSolution {
         bw.write(motCle + "(" + String.join(",", args) + ").");
         bw.newLine();
     }
+    //BLANC
 
 }
