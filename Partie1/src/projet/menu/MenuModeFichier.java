@@ -1,8 +1,13 @@
 package projet.menu;
 
 
+import java.nio.file.InvalidPathException;
+import java.nio.file.Paths;
+
 import projet.algo.Solver;
 import projet.exceptions.PersonneSansPreferenceException;
+import projet.exceptions.ProjetException;
+import projet.io.EcrivainSolution;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
@@ -65,15 +70,37 @@ public boolean executer(int choix){
         System.out.println("methode non code");
     }
 
-    public void sauvegarder(){
-        System.out.println("methode non code");
+/**
+ * Option 3 : demande un nom de fichier (different de celui du groupe)
+ * et y enregistre la solution actuelle.
+ * En cas de probleme, un message est affiche et on revient au menu.
+ */
+    public void sauvegarder() {
+        try {
+            String nom = getSaisie().lireNomFichier("Nom du fichier de sauvegarde : ");
+            if (estMemeFichier(nom)) {
+                System.out.println("Ce fichier est celui qui decrit le groupe : "
+                        + "choisissez un autre nom pour la sauvegarde.");
+                return;
+            }
+            new EcrivainSolution(nom).ecrire(groupe, solutionActuelle);
+            System.out.println("Solution sauvegardee dans " + nom);
+        } catch (ProjetException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        } catch (InvalidPathException e) {
+            System.out.println("Le nom de fichier " + e.getInput() + " n'est pas valide.");
+        }
     }
     
-    public boolean estMemeFichier(String nomFichier){
-        if(nomFichier.equals(cheminFichier)){
-            return false;
-        }
-        return true;
+    /**
+     * Verifie si le nom donne designe le fichier qui decrit le groupe.
+     * Les deux chemins sont ramenes a leur forme absolue avant comparaison,
+     * @param nomFichier le nom saisi par l'utilisateur
+     * @return true si c'est le fichier source, false sinon
+     */
+    private boolean estMemeFichier(String nomFichier) throws InvalidPathException {
+        return Paths.get(nomFichier).toAbsolutePath().normalize()
+                .equals(Paths.get(cheminFichier).toAbsolutePath().normalize());
     }
 
 }
