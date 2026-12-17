@@ -6,6 +6,7 @@ import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PreferencesInvalidesException;
 import projet.exceptions.RelationInvalideException;
+import projet.exceptions.SaisieInvalideException;
 import projet.exceptions.PersonneException;
 import projet.modele.Groupe;
 import projet.util.SaisieUtil;
@@ -24,7 +25,7 @@ public class Saisie {
     }
 
 
-    public void saisirPreferences(Groupe g) {
+    public void saisirPreferences(Groupe g) throws ChambresNonRempliesException , PersonneInconnueException ,ChambreIllegalException , PreferencesInvalidesException , SaisieInvalideException{
         int taille=g.getTailleGroupe();
         System.out.println("Saisir une personne suivie de ses preferences (exemple : A 1 2 3) : ");
         String [] mots = SaisieUtil.lireNMots(sc, taille+1);
@@ -32,15 +33,7 @@ public class Saisie {
         for (int i = 0; i < taille; i++) {
             chambres[i]=mots[i+1];
         }
-
-        try {
-            g.remplirPreferences(mots[0],chambres);
-        } catch (ChambresNonRempliesException |
-                PersonneInconnueException |
-                ChambreIllegalException |
-                PreferencesInvalidesException e) {
-            System.out.println(e.getMessage());
-        }
+        g.remplirPreferences(mots[0],chambres);
     }
 
 
@@ -68,21 +61,15 @@ public class Saisie {
      * Saisit des relations (deux noms à chaque tour)
      * @param g groupe dans lequel ajouter les relations
      */
-    public void saisirRelations(Groupe g) {
-        System.out.println("Saisie des relations entre personnes (0 pour terminer).");
+    public void saisirRelations(Groupe g) throws PersonneException , RelationInvalideException {
+        System.out.println("Saisie des relations entre personnes ");
         System.out.print("Personne 1 : ");
         String nomUn = SaisieUtil.lirePremierMot(sc);
         System.out.print("Personne 2 : ");
         String nomDeux = SaisieUtil.lirePremierMot(sc);
 
-        try {
-            g.ajouterRelation(nomUn, nomDeux);
-            System.out.println("Relation ajoutee entre " + nomUn + " et " + nomDeux + ".");            
-        } catch (PersonneException e) {
-            System.out.println(e.getMessage());
-        } catch( RelationInvalideException e){
-            System.out.println(e.getMessage());
-        }
+        g.ajouterRelation(nomUn, nomDeux);
+        System.out.println("Relation ajoutee entre " + nomUn + " et " + nomDeux + ".");
     }
 
         /**
@@ -154,10 +141,5 @@ public class Saisie {
     public int lireEntier(){
         return SaisieUtil.lireEntier(sc);
     }
-
-
-
-
-
 
 }

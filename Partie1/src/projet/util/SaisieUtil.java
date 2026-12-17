@@ -50,16 +50,14 @@ public final class SaisieUtil {
         }
     }
 
-    public static String[] lireNMots(Scanner sc, int n) {
-        while (true) {
-            String ligne = sc.nextLine().trim();
-            String[] mots = ligne.split("\\s+");
-            //condition d'entrée dans le if > sortir de laboucle : faut que l'utilisateur 
-            //saisie n ou plus de mots
-            if (!(ligne.isEmpty() || mots.length < n)) {
-                 return Arrays.copyOf(mots, n); //retourner excatement n elements
-            }
+    public static String[] lireNMots(Scanner sc, int n) throws SaisieInvalideException{
+        String ligne = sc.nextLine().trim();
+        String[] mots = ligne.split("\\s+");
+        if (ligne.isEmpty() || mots.length != n) {
+            if (n<mots.length) throw new SaisieInvalideException("Le nombre de mots saisies depasse "+n);
+            else throw new SaisieInvalideException("Le nombre de mots saisie est insuffisant ");
         }
+        return Arrays.copyOf(mots, n); //retourner excatement n elements
     }
 
         /**

@@ -4,7 +4,14 @@ import java.util.List;
 
 
 import projet.algo.Solver;
+import projet.exceptions.ChambreIllegalException;
+import projet.exceptions.ChambresNonRempliesException;
+import projet.exceptions.PersonneException;
+import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonneSansPreferenceException;
+import projet.exceptions.PreferencesInvalidesException;
+import projet.exceptions.RelationInvalideException;
+import projet.exceptions.SaisieInvalideException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
@@ -37,10 +44,27 @@ public class MenuModeManuel extends Menu {
     protected boolean executer(int choix) {
         switch (choix) {
             case 1:
-                getSaisie().saisirRelations(groupe);
+                try{
+                    getSaisie().saisirRelations(groupe); 
+                } catch (PersonneException e) {
+                    System.out.println(e.getMessage());
+                } catch( RelationInvalideException e){
+                    System.out.println(e.getMessage());
+                }
                 return false;
             case 2:
-                getSaisie().saisirPreferences(groupe);
+                try {
+                    getSaisie().saisirPreferences(groupe);
+                    System.out.println("Preferences ajouté avec succes");
+                } catch (ChambresNonRempliesException |
+                        PersonneInconnueException |
+                        ChambreIllegalException |
+                        PreferencesInvalidesException e) {
+                    System.out.println(e.getMessage());
+                }catch(SaisieInvalideException e){
+                    System.out.println(e.getMessage());
+                    System.out.println("Vous devez saisir le nom d'une personne suivi d'exactement "+ groupe.getTailleGroupe()+" noms de chambres ");
+                }
                 return false;
             case 3:
                 return lancerAffectation();
@@ -53,7 +77,7 @@ public class MenuModeManuel extends Menu {
     /** @return true si le menu d'affectation a ete lance (et termine), false si la saisie n'est pas prete */
     private boolean lancerAffectation() {
         List<String> PersonneAvecProblemes=groupe.verifierPreferences();
-        if (PersonneAvecProblemes.isEmpty()){
+        if (!PersonneAvecProblemes.isEmpty()){
             System.out.println("toutes les preferances n'ont pas étaient remplies");
             System.out.println("il manque les preferances de : "+String.join(",", PersonneAvecProblemes)+ ".");
             return false;
