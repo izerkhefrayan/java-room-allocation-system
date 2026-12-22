@@ -1,0 +1,19 @@
+package optimisationtests;
+
+import java.util.List;
+
+/** Les scenarios de test, toujours les memes. */
+public class ListeScenarios {
+
+    public static final List<Scenario> TOUS = List.of(
+        //               n   densite popularite graine
+        Scenario.generer(100, 0.30, 1, 1),    // cas de base
+        Scenario.generer(26,  0.30, 1, 1),    // petit groupe
+        Scenario.generer(50,  0.30, 1, 1),    // groupe moyen
+        Scenario.generer(200, 0.30, 1, 1),    // grand groupe
+        Scenario.generer(100, 0.05, 1, 1),    // peu d'ennemis
+        Scenario.generer(100, 0.70, 1, 1),    // beaucoup d'ennemis
+        Scenario.generer(100, 0.30, 0, 1),    // gouts au hasard
+        Scenario.generer(100, 0.30, 10, 1)   // gouts presque identiques
+    );
+}
