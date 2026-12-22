@@ -20,7 +20,7 @@ import projet.modele.Solution;
  *
  * Convention : personnes numerotees de 0 a n-1, chambres de 0 a n-1.
  */
-public class SolverRacine {
+public class SolverPrincipalOptimiser {
 
     /** Jusqu'a cette taille, on teste toutes les affectations (10! = 3 628 800). */
     private static final int SEUIL_EXACT = 10;
