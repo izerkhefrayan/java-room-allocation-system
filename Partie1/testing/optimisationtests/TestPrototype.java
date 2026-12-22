@@ -26,10 +26,7 @@ public class TestPrototype {
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
             System.out.printf("%8d | %3d | %4d | %9d | %d ms%n",
-                    numero++, personnes.size(),
-                    Solveur.cout(personnes,deteste,naive);
-                    Solveur.cout(personnes,deteste,sol)
-                    ms);
+                    numero++, personnes.size(), s.cout(naive), s.cout(sol), ms);
         }
     }
 }
