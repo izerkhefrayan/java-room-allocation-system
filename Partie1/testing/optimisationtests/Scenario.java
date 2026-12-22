@@ -78,29 +78,4 @@ public class Scenario {
     public boolean[][] getDeteste() {
         return deteste;
     }
-
-        /** Nombre de personnes jalouses dans cette solution, quel que soit l'algo qui l'a trouvee. */
-    public int cout(Solution solution) {
-        int cout = 0;
-        for (int p = 0; p < personnes.size(); p++) {
-            if (estJalouse(p, solution)) cout++;
-        }
-        return cout;
-    }
-
-    /** p est jalouse si un de ses ennemis a une chambre qu'elle prefere a la sienne. */
-    private boolean estJalouse(int p, Solution solution) {
-        int n = personnes.size();
-        int[] prefs = personnes.get(p).getPreferences();
-
-        // les chambres que p prefere a la sienne
-        boolean[] mieux = new boolean[n];
-        for (int i = 0; prefs[i] != solution.getChambreAttribuee(p); i++) {
-            mieux[prefs[i]] = true;
-        }
-        for (int q = 0; q < n; q++) {
-            if (deteste[p][q] && mieux[solution.getChambreAttribuee(q)]) return true;
-        }
-        return false;
-    }
 }

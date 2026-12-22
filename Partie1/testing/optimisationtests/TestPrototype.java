@@ -2,7 +2,7 @@ package optimisationtests;
 
 import java.util.List;
 
-import projet.algo.Solver;
+import projet.algo.*;
 import projet.modele.Personne;
 import projet.modele.Solution;
 
@@ -13,20 +13,26 @@ public class TestPrototype {
     private static final long GRAINE = 1;
 
     public static void main(String[] args) throws Exception {
-        System.out.println("scenario |   n | naif | prototype | temps");
+        System.out.println("scenario |   n | optimise | prototype | temps");
         int numero = 1;
+
         for (Scenario s : ListeScenarios.TOUS) {
             List<Personne> personnes = s.getPersonnes();
             boolean[][] deteste = s.getDeteste();
 
-            Solution naive = Solver.SolutionNaive(personnes);
+            Solution solOptimise = SolverOptimise.resoudre(personnes , deteste);
 
             long debut = System.nanoTime();
-            Solution sol = Solveur.resoudre(personnes, deteste, K, GRAINE);
+            Solution solDecente = SolverOptimiseEuristiqueDecente.resoudre(personnes, deteste);
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
-            System.out.printf("%8d | %3d | %4d | %9d | %d ms%n",
-                    numero++, personnes.size(), s.cout(naive), s.cout(sol), ms);
+            
+
+            System.out.printf("%8d | %3d |     %4d | %9d | %d ms%n",
+                    numero++, personnes.size(),
+                    s.cout(solOptimise),
+                    s.cout(solDecente),
+                    ms);
         }
     }
 }
