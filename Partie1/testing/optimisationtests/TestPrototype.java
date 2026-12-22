@@ -13,7 +13,7 @@ public class TestPrototype {
     private static final long GRAINE = 1;
 
     public static void main(String[] args) throws Exception {
-        System.out.println("scenario |   n | naif | prototype | temps");
+        System.out.println("scenario |   n | optimise | prototype | temps");
         int numero = 1;
 
         for (Scenario s : ListeScenarios.TOUS) {
@@ -23,15 +23,15 @@ public class TestPrototype {
             Solution solOptimise = SolverOptimise.resoudre(personnes , deteste);
 
             long debut = System.nanoTime();
-            Solution solDencente = SolverOptimiseEuristiqueDecente.resoudre(personnes, deteste);
+            Solution solDecente = SolverOptimiseEuristiqueDecente.resoudre(personnes, deteste);
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
             
 
-            System.out.printf("%8d | %3d | %4d | %9d | %d ms%n",
+            System.out.printf("%8d | %3d |     %4d | %9d | %d ms%n",
                     numero++, personnes.size(),
-                    Solver.cout(personnes,deteste,naive);
-                    Solver.cout(personnes,deteste,sol)
+                    s.cout(solOptimise),
+                    s.cout(solDecente),
                     ms);
         }
     }
