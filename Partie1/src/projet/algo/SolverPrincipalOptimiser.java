@@ -45,6 +45,13 @@ public class SolverPrincipalOptimiser {
      */
     public static Solution resoudre(List<Personne> personnes, boolean[][] deteste)
             throws PersonneSansPreferenceException {
+        return resoudre(personnes, deteste, T_DEBUT, ALPHA, DUREE_MAX, new Random());
+    }
+
+    /** Meme chose avec des reglages choisis : sert aux tests (voir ReglageParametres). */
+    public static Solution resoudre(List<Personne> personnes, boolean[][] deteste,
+            double tDebut, double alpha, long dureeMax, Random alea)
+            throws PersonneSansPreferenceException {
         Etat etat = new Etat(personnes, deteste);
 
         // ETAPE 1 : la solution naive est la premiere "meilleure solution"
@@ -56,9 +63,8 @@ public class SolverPrincipalOptimiser {
         if (etat.n <= SEUIL_EXACT) {
             return new Solution(exhaustif(etat));      // ETAPE 4
         }
-        Random alea = new Random();
         etat.initialiser(meilleurDepart(personnes, etat, alea)); // ETAPE 5
-        return new Solution(recuit(etat, alea));                 // ETAPE 6
+        return new Solution(recuit(etat, alea, tDebut, alpha, dureeMax)); // ETAPE 6
     }
 
     // ------------------------------------------------------------------
@@ -285,29 +291,29 @@ public class SolverPrincipalOptimiser {
     // ETAPE 6 : un seul long recuit simule
     // ------------------------------------------------------------------
 
-    /** Part de l'affectation chargee dans etat et cherche pendant DUREE_MAX. */
-    private static int[] recuit(Etat etat, Random alea) {
+    /** Part de l'affectation chargee dans etat et cherche pendant dureeMax. */
+    private static int[] recuit(Etat etat, Random alea, double tDebut, double alpha, long dureeMax) {
         int n = etat.n;
         int[] meilleure = etat.chambre.clone();
         int meilleurCout = etat.cout;
-        double temperature = T_DEBUT;
+        double temperature = tDebut;
         long debut = System.nanoTime();
 
         for (long it = 0; meilleurCout > 0; it++) {
             // la temperature suit le temps ecoule (horloge lue 1 fois sur 128)
             if ((it & 127) == 0) {
-                double avancement = (double) (System.nanoTime() - debut) / DUREE_MAX;
+                double avancement = (double) (System.nanoTime() - debut) / dureeMax;
                 if (avancement >= 1) break;
-                temperature = T_DEBUT * Math.pow(T_FIN / T_DEBUT, avancement);
+                temperature = tDebut * Math.pow(T_FIN / tDebut, avancement);
             }
 
             int p = choisirPersonne(etat, alea);
             int q = alea.nextInt(n - 1);
             if (q >= p) q++; // q est different de p
 
-            double avant = energie(etat);
+            double avant = energie(etat, alpha);
             etat.echanger(p, q);
-            double delta = energie(etat) - avant;
+            double delta = energie(etat, alpha) - avant;
 
             // On garde l'echange s'il n'est pas pire. S'il est pire, on le
             // garde parfois (probabilite exp(-delta/T)) pour sortir d'un
@@ -329,8 +335,8 @@ public class SolverPrincipalOptimiser {
      * Le cout d'abord ; les envies aident a departager. Avec la racine, passer de
      * 1 envie a 0 compte beaucoup (1.0), passer de 16 a 15 presque pas (0.13).
      */
-    private static double energie(Etat etat) {
-        return etat.cout + ALPHA * etat.totalRacines;
+    private static double energie(Etat etat, double alpha) {
+        return etat.cout + alpha * etat.totalRacines;
     }
 
     /**

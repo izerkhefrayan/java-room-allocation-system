@@ -20,10 +20,10 @@ public class TestPrototype {
             List<Personne> personnes = s.getPersonnes();
             boolean[][] deteste = s.getDeteste();
 
-            Solution solOptimise = SolverMultiDepart.resoudre(personnes , deteste);
+            Solution solOptimise = SolverPrincipalOptimiser.resoudre(personnes , deteste);
 
             long debut = System.nanoTime();
-            Solution solMulti = SolverPrincipalOptimiser.resoudre(personnes, deteste);
+            Solution solMulti = SolverEchangeOptimiser.resoudre(personnes, deteste);
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
             

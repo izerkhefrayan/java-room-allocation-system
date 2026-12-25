@@ -2,6 +2,7 @@ package optimisationtests;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -103,4 +104,57 @@ public class Scenario {
         }
         return false;
     }
+        /**
+ * Genere un scenario dont le cout optimal est 0 : on choisit d'abord une solution
+ * cachee, puis on ajoute "deteste" seulement entre des gens qui ne s'envient pas.
+ *
+ * @param densite probabilite de se detester, parmi les paires autorisees
+ */
+public static Scenario genererCoutZero(int n, double densite, double popularite, long graine) {
+    List<Personne> personnes = generer(n, 0, popularite, graine).getPersonnes(); // sans ennemis
+    Random r = new Random(graine + 1_000_000);
+
+    // rang[p][c] : position de la chambre c dans les preferences de p
+    int[][] rang = new int[n][n];
+    for (int p = 0; p < n; p++) {
+        int[] prefs = personnes.get(p).getPreferences();
+        for (int i = 0; i < n; i++) rang[p][prefs[i]] = i;
+    }
+
+    // 1. la solution cachee : une solution naive, dans un ordre au hasard
+    List<Integer> ordre = new ArrayList<>();
+    for (int p = 0; p < n; p++) ordre.add(p);
+    Collections.shuffle(ordre, r);
+    int[] cachee = new int[n];
+    boolean[] prise = new boolean[n];
+    for (int p : ordre) {
+        for (int c : personnes.get(p).getPreferences()) {
+            if (!prise[c]) {
+                cachee[p] = c;
+                prise[c] = true;
+                break;
+            }
+        }
+    }
+
+    // 2. les relations : jamais entre deux personnes dont l'une envie l'autre
+    boolean[][] deteste = new boolean[n][n];
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            boolean iEnvieJ = rang[i][cachee[j]] < rang[i][cachee[i]];
+            boolean jEnvieI = rang[j][cachee[i]] < rang[j][cachee[j]];
+            if (!iEnvieJ && !jEnvieI && r.nextDouble() < densite) {
+                deteste[i][j] = true;
+                deteste[j][i] = true;
+            }
+        }
+    }
+
+    // 3. verification : la solution cachee doit valoir 0
+    Scenario s = new Scenario(personnes, deteste);
+    if (s.cout(new Solution(cachee)) != 0) {
+        throw new IllegalStateException("La solution cachee devrait avoir un cout de 0");
+    }
+    return s;
+}
 }
