@@ -20,21 +20,23 @@ public class Saisie {
         this.sc=sc;
     }
 
-    public void saisirPreferences(Groupe g, boolean remplacer) throws ChambresNonRempliesException , PersonneInconnueException ,ChambreIllegalException , PreferencesInvalidesException , SaisieInvalideException, PersonnePreferanceDejaDonneeException{
-        int taille=g.getTailleGroupe();
+    public void saisirPreferences(Groupe g) throws ChambresNonRempliesException, PersonneInconnueException,
+            ChambreIllegalException, PreferencesInvalidesException, SaisieInvalideException,
+            PersonnePreferanceDejaDonneeException {
+        int taille = g.getTailleGroupe();
         System.out.println("Saisir une personne suivie de ses preferences (exemple : A 1 2 3) : ");
-        String [] mots = SaisieUtil.lireNMots(sc, taille+1);
+        String[] mots = SaisieUtil.lireNMots(sc, taille + 1);
         String[] chambres = new String[taille];
         for (int i = 0; i < taille; i++) {
-            chambres[i]=mots[i+1];
+            chambres[i] = mots[i + 1];
         }
-        boolean dejaDonnees = g.getPersonne(g.getIndiceAPartirDeNomPersonne(mots[0])).estComplete();
-        if (dejaDonnees && !remplacer) {
-            throw new PersonnePreferanceDejaDonneeException("Les preferences de " + mots[0] + " ont deja ete donnees.");
-        }
-        g.remplirPreferences(mots[0],chambres);
-    }
 
+    int indice = g.getIndiceAPartirDeNomPersonne(mots[0]);
+    if (g.getPersonne(indice).estComplete()) {
+        throw new PersonnePreferanceDejaDonneeException(mots[0], chambres);
+    }
+    g.remplirPreferences(mots[0], chambres);
+    }
     public int saisirNombrePersonnes() {
         int max = Groupe.NB_MAX_NOMS_PAR_DEFAUT;
         System.out.print("Entrer le nombre de personnes (entre 1 et " + max + ") : ");

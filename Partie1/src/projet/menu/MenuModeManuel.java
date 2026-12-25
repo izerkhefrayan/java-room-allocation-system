@@ -57,16 +57,17 @@ public class MenuModeManuel extends Menu {
             case 2:
                 try {
                     try {
-                        getSaisie().saisirPreferences(groupe, false);
-                        System.out.println("Preferences ajoutees avec succes");
+                        getSaisie().saisirPreferences(groupe);
                     } catch (PersonnePreferanceDejaDonneeException e) {
-                        if (getSaisie().lireOuiNon(e.getMessage() + " Refaire la saisie ?")) {
-                        getSaisie().saisirPreferences(groupe, true);
-                        System.out.println("Preferences ajoutees avec succes");
+                        if (!getSaisie().lireOuiNon(e.getMessage() + " Les remplacer ?")) {
+                            System.out.println("Preferences inchangees.");
+                            return false;
+                        }
+                        groupe.remplirPreferences(e.getNom(), e.getChambres());   // on ecrase
                     }
-                }
+                    System.out.println("Preferences ajoutees avec succes");
                 } catch (ProjetException e) {
-                System.out.println(e.getMessage());
+                    System.out.println(e.getMessage());
                 }
                 return false;
             case 3:

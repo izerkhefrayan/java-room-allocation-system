@@ -12,18 +12,14 @@ import projet.io.EcrivainSolution;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import projet.algo.SolverPrincipalOptimiser;
 
 public class MenuModeFichier extends Menu{
 
     private final static int NOMBREOPTION = 4;
-    private Saisie saisie;
     private Solution solutionActuelle;
     private final String cheminFichier;
     private Groupe groupe;
-    private static final String DOSSIER_SAUVEGARDES = "sauvegardes";
 
     public MenuModeFichier(Saisie saisie, Groupe groupe, String cheminFichier)throws PersonneSansPreferenceException{
         super(saisie);
