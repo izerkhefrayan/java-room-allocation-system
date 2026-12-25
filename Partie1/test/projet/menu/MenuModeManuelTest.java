@@ -110,17 +110,20 @@ class MenuModeManuelTest {
     void ressaisieAccepteeRemplaceLAncienne() {
         String sortie = jouer(
                 "2", "A 1 2 3",
-                "2", "A 3 2 1", "o", "A 3 2 1",
+                "2", "A 3 2 1", "o",     // la ligne deja tapee est appliquee
                 "2", "B 1 2 3", "2", "C 1 2 3", "3", "3");
-        assertTrue(sortie.contains("Refaire la saisie ?"), sortie);
+        assertTrue(sortie.contains("Les remplacer ?"), sortie);
+        assertFalse(sortie.contains("Saisie invalide"), sortie);
         assertArrayEquals(new int[] {2, 1, 0}, prefs(0));
     }
 
     @Test
     void ressaisieRefuseeGardeLAncienne() {
-        jouer("2", "A 1 2 3",
-              "2", "A 3 2 1", "n",
-              "2", "B 1 2 3", "2", "C 1 2 3", "3", "3");
+        String sortie = jouer(
+                "2", "A 1 2 3",
+                "2", "A 3 2 1", "n",
+                "2", "B 1 2 3", "2", "C 1 2 3", "3", "3");
+        assertTrue(sortie.contains("Preferences inchangees"), sortie);
         assertArrayEquals(new int[] {0, 1, 2}, prefs(0));
     }
 
@@ -135,20 +138,21 @@ class MenuModeManuelTest {
 
     @Test
     void ressaisieInvalideGardeLAncienne() {
-        jouer("2", "A 1 2 3",
-              "2", "A 3 2 1", "o", "A 3 3 1",
-              "2", "B 1 2 3", "2", "C 1 2 3", "3", "3");
+        String sortie = jouer(
+                "2", "A 1 2 3",
+                "2", "A 3 3 1", "o",     // chambre 3 en double : refuse
+                "2", "B 1 2 3", "2", "C 1 2 3", "3", "3");
+        assertTrue(sortie.contains("plusieurs fois"), sortie);
         assertArrayEquals(new int[] {0, 1, 2}, prefs(0));
     }
 
-    /** Confirmer pour A ne doit pas permettre d'ecraser B sans confirmation. */
     @Test
-    void confirmationPourANeDoitPasEcraserB() {
+    void remplacerANeModifiePasB() {
         jouer("2", "A 1 2 3",
-              "2", "B 1 2 3",
-              "2", "A 3 2 1", "o", "B 2 3 1",
+              "2", "B 2 1 3",
+              "2", "A 3 2 1", "o",
               "2", "C 1 2 3", "3", "3");
-        assertArrayEquals(new int[] {0, 1, 2}, prefs(1),
-                "les preferences de B ont ete ecrasees sans confirmation");
+        assertArrayEquals(new int[] {2, 1, 0}, prefs(0));
+        assertArrayEquals(new int[] {1, 0, 2}, prefs(1));
     }
 }
