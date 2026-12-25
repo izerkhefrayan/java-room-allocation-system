@@ -24,7 +24,7 @@ public class ListeScenarios {
         Scenario.generer(1000, 0.30, 0, 1),    // gouts presque identiques
         Scenario.generer(1000, 0.15, 1, 1),
         Scenario.genererCoutZero(100,  0.30, 0, 1),   // naif : 19
-        Scenario.genererCoutZero(100,  0.30, 1, 1),   // naif : 72*/
+        Scenario.genererCoutZero(100,  0.30, 1, 1),   // naif : 72
         Scenario.genererCoutZero(400,  0.30, 1, 1)   // naif : 169
     );
 }
