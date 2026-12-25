@@ -5,6 +5,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Paths;
 
 import projet.algo.Solver;
+import projet.exceptions.FichierDejaExistantException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.exceptions.ProjetException;
 import projet.io.EcrivainSolution;
@@ -84,13 +85,12 @@ public boolean executer(int choix){
         }
     }
 
-/**
- * Option 3 : demande un nom de fichier (different de celui du groupe)
- * et y enregistre la solution actuelle.
- * En cas de probleme, un message est affiche et on revient au menu.
- */
-    public void sauvegarder() {
-
+    /**
+     * Option 3 : demande un nom de fichier (different de celui du groupe) et y
+     * enregistre la solution actuelle. Si le fichier existe deja, demande
+     * confirmation avant de le remplacer.
+     */
+    private void sauvegarder() {
         try {
             String nom = getSaisie().lireNomFichier("Nom du fichier de sauvegarde : ");
             if (estMemeFichier(nom)) {
@@ -98,7 +98,17 @@ public boolean executer(int choix){
                         + "choisissez un autre nom pour la sauvegarde.");
                 return;
             }
-            new EcrivainSolution(nom).ecrire(groupe, solutionActuelle);
+
+            EcrivainSolution ecrivain = new EcrivainSolution(nom);
+            try {
+                ecrivain.ecrire(groupe, solutionActuelle, false);
+            } catch (FichierDejaExistantException e) {
+                if (!getSaisie().lireOuiNon(e.getMessage() + " L'ecraser ?")) {
+                    System.out.println("Sauvegarde annulee.");
+                    return;
+                }
+                ecrivain.ecrire(groupe, solutionActuelle, true);
+            }
             System.out.println("Solution sauvegardee dans " + nom);
         } catch (ProjetException e) {
             System.out.println("Erreur : " + e.getMessage());

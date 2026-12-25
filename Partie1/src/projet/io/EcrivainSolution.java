@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import projet.exceptions.FichierDejaExistantException;
 import projet.exceptions.FichierException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
@@ -23,8 +24,11 @@ public class EcrivainSolution {
      * @param solution la solution a sauvegarder
      * @throws FichierException si le fichier ne peut pas etre cree ou ecrit
      */
-    public void ecrire(Groupe groupe, Solution solution) throws FichierException {
+    public void ecrire(Groupe groupe, Solution solution, boolean ecraser) throws FichierException {
         Path fichier = Paths.get(chemin);
+        if (!ecraser && Files.isRegularFile(fichier)) {
+            throw new FichierDejaExistantException(chemin);
+        }
         try {
         Path parent = fichier.toAbsolutePath().getParent();
 

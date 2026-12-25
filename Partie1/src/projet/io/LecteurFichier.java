@@ -49,28 +49,36 @@ public class LecteurFichier {
         //JAVA ferme automatiquement le flux meme si une exception est declanché 
         try (BufferedReader br = new BufferedReader(new FileReader(chemin))) {
             String ligne;
+            int ligneVide = 0; //une ligne vide n'est accepte que si elle est a la fin du fichier
             while ((ligne = br.readLine()) != null) {
                 numeroLigne++;
-                Categorie courante = FormatLigne.verifier(ligne, numeroLigne);
 
-                if (courante.compareTo(derniere) < 0) { // ordre non respecte (ex : une personne apres une chambre)
-                    throw new LigneFichierException("Ligne " + numeroLigne + " : les lignes " + courante.getMotCle() + "\" doivent etre placees avant les lignes \"" + derniere.getMotCle());
-                }
-                if (courante.compareTo(Categorie.CHAMBRE) > 0 && chambres.size() != personnes.size()) {
-                    throw new NombreChambresSuperieurPersonnesException("Ligne " + numeroLigne + " : il manque des chambres avant cette ligne (" + chambres.size() + " chambre(s) pour " + personnes.size() + " personne(s))");
-                }
-                derniere = courante;
+                if (ligne.trim().isEmpty()) {
+                    ligneVide = numeroLigne;          // on retient la ligne vide
+                } else if (ligneVide > 0) {           // il y a du texte apres une ligne vide : erreur
+                    throw new LigneFichierException("Ligne " + ligneVide + " : cette ligne est vide, supprimez-la");
+                } else {
+                    Categorie courante = FormatLigne.verifier(ligne, numeroLigne);
 
-                String[] args = FormatLigne.getArguments(ligne);
-                switch (courante) {
-                    case PERSONNE:    traiterPersonne(args, numeroLigne);    
-                        break;
-                    case CHAMBRE:     traiterChambre(args, numeroLigne);
-                        break;
-                    case DETESTE:     traiterDeteste(args, numeroLigne);
-                        break;
-                    case PREFERENCES: traiterPreferences(args, numeroLigne); 
-                        break;
+                    if (courante.compareTo(derniere) < 0) { // ordre non respecte (ex : une personne apres une chambre)
+                        throw new LigneFichierException("Ligne " + numeroLigne + " : les lignes " + courante.getMotCle() + " doivent etre placees avant les lignes " + derniere.getMotCle());
+                    }
+                    if (courante.compareTo(Categorie.CHAMBRE) > 0 && chambres.size() != personnes.size()) {
+                        throw new NombreChambresSuperieurPersonnesException("Ligne " + numeroLigne + " : il manque des chambres avant cette ligne (" + chambres.size() + " chambre(s) pour " + personnes.size() + " personne(s))");
+                    }
+                    derniere = courante;
+
+                    String[] args = FormatLigne.getArguments(ligne);
+                    switch (courante) {
+                        case PERSONNE:    traiterPersonne(args, numeroLigne);
+                            break;
+                        case CHAMBRE:     traiterChambre(args, numeroLigne);
+                            break;
+                        case DETESTE:     traiterDeteste(args, numeroLigne);
+                            break;
+                        case PREFERENCES: traiterPreferences(args, numeroLigne);
+                            break;
+                    }
                 }
             }
         } catch (IOException e) {
@@ -94,7 +102,7 @@ public class LecteurFichier {
             throw new ChambreDoublonException("Ligne " + ligne + " : la chambre \"" + args[0] + "\" est deja definie");
         }
         if (chambres.size() >= personnes.size()) {
-            throw new NombreChambresSuperieurPersonnesException();
+            throw new NombreChambresSuperieurPersonnesException("Ligne " + ligne + " : il y a plus de chambres que de personnes");
         }
         chambres.add(args[0]);
     }
@@ -114,7 +122,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     }
     if (relationDejaDeclaree(a, b)) {
         throw new RelationInvalideException("Ligne " + ligne + " : la relation entre " + a + " et "
-                + b + "a deja ete declaree (deteste(x,y) et deteste(y,x) sont equivalents)");
+                + b + " a deja ete declaree (deteste(x,y) et deteste(y,x) sont equivalents)");
     }
     detestes.add(new String[]{a, b});
 }
@@ -138,7 +146,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
         throw new PersonneInconnueException("Ligne " + ligne + " : " + nom + " n'est pas une personne du groupe");
     }
     if (preferences.containsKey(nom)) {
-        throw new PersonnePreferanceDejaDonneeException("Ligne " + ligne + " : les preferences de " + nom + "ont deja ete donnees");
+        throw new PersonnePreferanceDejaDonneeException("Ligne " + ligne + " : les preferences de " + nom + " ont deja ete donnees");
     }
     if (args.length != n + 1) {
         throw new LigneFichierException("Ligne " + ligne + " : il faut donner la personne suivie de ses " + n
@@ -150,7 +158,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     for (int k = 0; k < n; k++) {
         String chambre = args[k + 1];
         if (!chambres.contains(chambre)) {
-            throw new ChambreIllegalException("Ligne " + ligne + " : " + chambre + "\" n'est pas une chambre definie");
+            throw new ChambreIllegalException("Ligne " + ligne + " : " + chambre + " n'est pas une chambre definie");
         } 
         if (!dejaVues.add(chambre)) {   // add renvoie false si l'element etait deja present
             throw new ChambreIllegalException("Ligne " + ligne + " : la chambre " + chambre
@@ -163,7 +171,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
 
     private void verifierFinDeFichier() throws FichierException, ChambreException, PersonneException{
     if (personnes.isEmpty()) {
-        throw new PersonneInconnueException("Le fichier ne definit aucune personne");
+        throw new LigneFichierException("Le fichier ne definit aucune personne");
     }
     if (chambres.size() != personnes.size()) {
         throw new NombreChambresSuperieurPersonnesException();
