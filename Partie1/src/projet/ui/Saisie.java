@@ -19,12 +19,6 @@ public class Saisie {
         this.sc=sc;
     }
 
-    private String lireNom(String type, int numero){
-        System.out.println("Saisir le nom de la " + type + " numero " + numero + " : ");
-        return SaisieUtil.lirePremierMot(sc);
-    }
-
-
     public void saisirPreferences(Groupe g) throws ChambresNonRempliesException , PersonneInconnueException ,ChambreIllegalException , PreferencesInvalidesException , SaisieInvalideException{
         int taille=g.getTailleGroupe();
         System.out.println("Saisir une personne suivie de ses preferences (exemple : A 1 2 3) : ");
@@ -36,28 +30,18 @@ public class Saisie {
         g.remplirPreferences(mots[0],chambres);
     }
 
-
-    /**
-     * Saisit les noms des chambres jusqu'à en avoir g.getTaille().
-     * Redemande le nom si la chambre existe déjà.
-     *
-     * @param g groupe à remplir
-     */
-    public void saisirChambres(Groupe g) {
-        int i = 0;
-        while (i < g.getTailleGroupe()) {
-            String nom = lireNom("chambre", i + 1);
-            try {
-                g.remplirChambres(nom);   // 
-                i++;                      // on avance seulement si l'ajout a réussi
-            } catch (ChambreException e) {
-                System.out.println(e.getMessage());
-                System.out.println("Veuillez saisir un autre nom.");
-            }
+    public int saisirNombrePersonnes() {
+        int max = Groupe.NB_MAX_NOMS_PAR_DEFAUT;
+        System.out.print("Entrer le nombre de personnes (entre 1 et " + max + ") : ");
+        int n = lireEntier();
+        while (n < 1 || n > max) {
+            System.out.print("Nombre invalide. Entrez un nombre entre 1 et " + max + " : ");
+            n = lireEntier();
         }
+        return n;
     }
 
-        /**
+    /**
      * Saisit des relations (deux noms à chaque tour)
      * @param g groupe dans lequel ajouter les relations
      */
@@ -72,28 +56,7 @@ public class Saisie {
         System.out.println("Relation ajoutee entre " + nomUn + " et " + nomDeux + ".");
     }
 
-        /**
-     * Saisit les noms des personnes.
-     * Redemande le nom si la personne existe déjà.
-     *
-     * @param g groupe à remplir
-     */
-    public void saisirPersonnes(Groupe g) {
-        int i = 0;
-        while (i < g.getTailleGroupe()) {
-            String nom = lireNom("personne", i + 1);
-            try {
-                g.remplirPersonnes(nom);   
-                i++;                       // on avance seulement si l'ajout a réussi
-            } catch (PersonneException e) {
-                System.out.println(e.getMessage());
-                System.out.println("Veuillez saisir un autre nom.");
-            }
-        }
-    }
-
-
-        /**
+    /**
      * Lit un entier entre min et max, en redemandant tant que la saisie est invalide.
      * @param min borne basse incluse
      * @param max borne haute incluse
@@ -110,25 +73,23 @@ public class Saisie {
     }
 
 
-     /**
+    /**
      * Demande le nombre de personnes, puis les noms des personnes et des chambres,
      * et construit le groupe correspondant (mode manuel).
      * @return le groupe construit
      */
     public Groupe saisirGroupe() {
-        System.out.print("Entrer le nombre de personnes presentes dans le groupe : ");
-        int n = lireEntier();
-        while (n < 1) {
-            System.out.print("Nombre invalide. Entrez un nombre superieur ou egal a 1 : ");
-            n = lireEntier();
+        Groupe groupe = new Groupe(saisirNombrePersonnes());
+        try {
+            groupe.remplirNomsParDefaut();
+        } catch (PersonneException | ChambreException e) {
+            // impossible : le groupe est vide et les noms sont tous differents
+            throw new IllegalStateException(e);
         }
-        Groupe groupe = new Groupe(n);
-        saisirPersonnes(groupe);
-        saisirChambres(groupe);
         return groupe;
     }
 
-        /**
+    /**
      * Demande un nom de personne et le lit.
      * @param question texte affiché, par exemple "Nom de la premiere personne : "
      * @return le nom saisi

@@ -12,7 +12,7 @@ public abstract class Menu {
     }
 
     public final void lancer(){
-        boolean fin;
+        boolean fin = false;
         do{
             afficherOptions();
             int choixUtilisateur=saisie.lireChoix(1,getNombreOption());
