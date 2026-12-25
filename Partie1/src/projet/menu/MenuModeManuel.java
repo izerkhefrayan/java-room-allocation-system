@@ -8,8 +8,10 @@ import projet.exceptions.ChambreIllegalException;
 import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.PersonneException;
 import projet.exceptions.PersonneInconnueException;
+import projet.exceptions.PersonnePreferanceDejaDonneeException;
 import projet.exceptions.PersonneSansPreferenceException;
 import projet.exceptions.PreferencesInvalidesException;
+import projet.exceptions.ProjetException;
 import projet.exceptions.RelationInvalideException;
 import projet.exceptions.SaisieInvalideException;
 import projet.modele.Groupe;
@@ -54,16 +56,17 @@ public class MenuModeManuel extends Menu {
                 return false;
             case 2:
                 try {
-                    getSaisie().saisirPreferences(groupe);
-                    System.out.println("Preferences ajouté avec succes");
-                } catch (ChambresNonRempliesException |
-                        PersonneInconnueException |
-                        ChambreIllegalException |
-                        PreferencesInvalidesException e) {
-                    System.out.println(e.getMessage());
-                }catch(SaisieInvalideException e){
-                    System.out.println(e.getMessage());
-                    System.out.println("Vous devez saisir le nom d'une personne suivi d'exactement "+ groupe.getTailleGroupe()+" noms de chambres ");
+                    try {
+                        getSaisie().saisirPreferences(groupe, false);
+                        System.out.println("Preferences ajoutees avec succes");
+                    } catch (PersonnePreferanceDejaDonneeException e) {
+                        if (getSaisie().lireOuiNon(e.getMessage() + " Refaire la saisie ?")) {
+                        getSaisie().saisirPreferences(groupe, true);
+                        System.out.println("Preferences ajoutees avec succes");
+                    }
+                }
+                } catch (ProjetException e) {
+                System.out.println(e.getMessage());
                 }
                 return false;
             case 3:
