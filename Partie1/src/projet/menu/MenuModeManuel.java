@@ -4,16 +4,11 @@ import java.util.List;
 
 
 import projet.algo.Solver;
-import projet.exceptions.ChambreIllegalException;
-import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.PersonneException;
-import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonnePreferanceDejaDonneeException;
 import projet.exceptions.PersonneSansPreferenceException;
-import projet.exceptions.PreferencesInvalidesException;
 import projet.exceptions.ProjetException;
 import projet.exceptions.RelationInvalideException;
-import projet.exceptions.SaisieInvalideException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
@@ -57,16 +52,17 @@ public class MenuModeManuel extends Menu {
             case 2:
                 try {
                     try {
-                        getSaisie().saisirPreferences(groupe, false);
-                        System.out.println("Preferences ajoutees avec succes");
+                        getSaisie().saisirPreferences(groupe);
                     } catch (PersonnePreferanceDejaDonneeException e) {
-                        if (getSaisie().lireOuiNon(e.getMessage() + " Refaire la saisie ?")) {
-                        getSaisie().saisirPreferences(groupe, true);
-                        System.out.println("Preferences ajoutees avec succes");
+                        if (!getSaisie().lireOuiNon(e.getMessage() + " Les remplacer ?")) {
+                            System.out.println("Preferences inchangees.");
+                            return false;
+                        }
+                        groupe.remplirPreferences(e.getNom(), e.getChambres());   // on ecrase
                     }
-                }
+                    System.out.println("Preferences ajoutees avec succes");
                 } catch (ProjetException e) {
-                System.out.println(e.getMessage());
+                    System.out.println(e.getMessage());
                 }
                 return false;
             case 3:

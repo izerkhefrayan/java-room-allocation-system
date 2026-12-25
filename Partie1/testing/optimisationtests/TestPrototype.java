@@ -9,9 +9,6 @@ import projet.modele.Solution;
 /** Teste l'algorithme du sujet sur tous les scenarios de ListeScenarios. */
 public class TestPrototype {
 
-    private static final int K = 10_000;     // nombre de tentatives d'echange
-    private static final long GRAINE = 1;
-
     public static void main(String[] args) throws Exception {
         System.out.println("scenario |   n | multiDep | Descente | temps");
         int numero = 1;
