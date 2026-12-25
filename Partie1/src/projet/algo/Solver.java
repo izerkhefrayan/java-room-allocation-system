@@ -7,7 +7,6 @@ import projet.modele.Personne;
 import projet.modele.Solution;
 
 /**
- * C'est une classe utilitaire permettant de representer les algorithmes d'attribution de chambre .
  * Classe utilitaire regroupant l'algorithme naif d'attribution de chambres.
  * Convention : personnes et chambres numerotees de 0 a n-1.
  */
