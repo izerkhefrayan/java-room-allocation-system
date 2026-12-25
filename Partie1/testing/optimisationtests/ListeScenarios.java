@@ -14,6 +14,14 @@ public class ListeScenarios {
         Scenario.generer(100, 0.05, 1, 1),    // peu d'ennemis
         Scenario.generer(100, 0.70, 1, 1),    // beaucoup d'ennemis
         Scenario.generer(100, 0.30, 0, 1),    // gouts au hasard
-        Scenario.generer(100, 0.30, 10, 1)   // gouts presque identiques
+        Scenario.generer(100, 0.30, 10, 1),   // gouts presque identiques
+        Scenario.generer(500, 0.30, 10, 1),   // gouts presque identiques
+        Scenario.generer(500, 0.70, 10, 1),   // gouts presque identiques
+        Scenario.generer(500, 0.30, 0, 1),    // gouts presque identiques
+        Scenario.generer(500, 0.15, 1, 1),
+        Scenario.generer(1000, 0.30, 10, 1),   // gouts presque identiques
+        Scenario.generer(1000, 0.70, 10, 1),   // gouts presque identiques
+        Scenario.generer(1000, 0.30, 0, 1),    // gouts presque identiques
+        Scenario.generer(1000, 0.15, 1, 1)  // gouts presque identiques
     );
 }

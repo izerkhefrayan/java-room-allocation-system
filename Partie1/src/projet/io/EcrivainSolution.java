@@ -1,7 +1,6 @@
 package projet.io;
 
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,11 +37,12 @@ public class EcrivainSolution {
 
     try (BufferedWriter bw = Files.newBufferedWriter(fichier)) {
         ecrirePersonnes(bw, groupe);
-        ecrireChambres(bw, groupe, solution);
+        ecrireChambres(bw, groupe);
         ecrireDetestes(bw, groupe);
         ecrirePreferences(bw, groupe);
+        ecrireAffectations(bw, groupe, solution);
     } catch (IOException e) {
-            throw new FichierException("Erreur d'écriture", e);
+            throw new FichierException("Impossible d'ecrire dans le fichier " + chemin + " : verifiez que le chemin est valide et que vous avez le droit d'y ecrire", e);
     }
 }
 
@@ -52,10 +52,9 @@ public class EcrivainSolution {
         }
     }
 
-    private void ecrireChambres(BufferedWriter bw, Groupe groupe, Solution solution) throws IOException {
+    private void ecrireChambres(BufferedWriter bw, Groupe groupe) throws IOException {
         for (int i = 0; i < groupe.getTailleGroupe(); i++) {
-            int indiceChambre = solution.getChambreAttribuee(i);   // chambre de la personne i
-            ecrireLigne(bw, "chambre", groupe.getChambre(indiceChambre).getNom());
+            ecrireLigne(bw, "chambre", groupe.getChambre(i).getNom());
         }
     }
 
@@ -83,8 +82,16 @@ public class EcrivainSolution {
         }
     }
 
-    /** Ecrit une ligne au format  motcle(arg1,arg2,...).  puis passe a la ligne. */
-    private void ecrireLigne(BufferedWriter bw, String motCle, String... args) throws IOException {
+    private void ecrireAffectations(BufferedWriter bw, Groupe groupe, Solution solution) throws IOException {
+        for (int i = 0; i < groupe.getTailleGroupe(); i++) {
+            String personne = groupe.getPersonne(i).getNom();
+            String chambre = groupe.getChambre(solution.getChambreAttribuee(i)).getNom();
+            ecrireLigne(bw, "affectation", personne, chambre);
+        }
+    }
+
+    
+    private void ecrireLigne(BufferedWriter bw, String motCle, String... args) throws IOException { // ...->nombre variable d'arguments
         bw.write(motCle + "(" + String.join(",", args) + ").");
         bw.newLine();
     }
