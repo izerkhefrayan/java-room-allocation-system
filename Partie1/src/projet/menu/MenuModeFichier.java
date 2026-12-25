@@ -12,8 +12,8 @@ import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Paths;
+import java.nio.file.Path;
+import projet.algo.SolverPrincipalOptimiser;
 
 public class MenuModeFichier extends Menu{
 
@@ -22,12 +22,13 @@ public class MenuModeFichier extends Menu{
     private Solution solutionActuelle;
     private final String cheminFichier;
     private Groupe groupe;
+    private static final String DOSSIER_SAUVEGARDES = "sauvegardes";
 
     public MenuModeFichier(Saisie saisie, Groupe groupe, String cheminFichier)throws PersonneSansPreferenceException{
         super(saisie);
         this.groupe=groupe;
         this.cheminFichier=cheminFichier;
-        solutionActuelle=Solver.SolutionNaive(groupe.getPersonnes());
+        solutionActuelle=Solver.solutionNaive(groupe.getPersonnes());
     }
 
 
@@ -70,31 +71,33 @@ public boolean executer(int choix){
     }
 
     public void resolutionAutomatique(){
-        System.out.println("methode non code");
+        System.out.println("Recherche en cours...");
+        try {
+            Solution nouvelle = SolverPrincipalOptimiser.resoudre(
+                    groupe.getPersonnes(), groupe.getMatriceRelations());
+            if (nouvelle.calculerCout(groupe) < solutionActuelle.calculerCout(groupe)) {
+                solutionActuelle = nouvelle;
+            }
+            afficherAffectationEtCout();
+        } catch (PersonneSansPreferenceException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
     }
 
-    /**
-     * Option 3 : demande un nom de fichier (different de celui du groupe)
-     * et y enregistre la solution actuelle.
-     * Si le fichier existe deja, demande confirmation avant de l'ecraser.
-     * En cas de probleme, un message est affiche et on revient au menu.
-     */
+/**
+ * Option 3 : demande un nom de fichier (different de celui du groupe)
+ * et y enregistre la solution actuelle.
+ * En cas de probleme, un message est affiche et on revient au menu.
+ */
     public void sauvegarder() {
+
         try {
             String nom = getSaisie().lireNomFichier("Nom du fichier de sauvegarde : ");
-
             if (estMemeFichier(nom)) {
                 System.out.println("Ce fichier est celui qui decrit le groupe : "
                         + "choisissez un autre nom pour la sauvegarde.");
                 return;
             }
-
-            if (Files.isRegularFile(Paths.get(nom))
-                    && !getSaisie().lireOuiNon("Le fichier " + nom + " existe deja. L'ecraser ?")) {
-                System.out.println("Sauvegarde annulee.");
-                return;
-            }
-
             new EcrivainSolution(nom).ecrire(groupe, solutionActuelle);
             System.out.println("Solution sauvegardee dans " + nom);
         } catch (ProjetException e) {
