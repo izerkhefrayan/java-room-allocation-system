@@ -27,7 +27,7 @@ public class MenuModeFichier extends Menu{
         super(saisie);
         this.groupe=groupe;
         this.cheminFichier=cheminFichier;
-        solutionActuelle=Solver.SolutionNaive(groupe.getPersonnes());
+        solutionActuelle=Solver.solutionNaive(groupe.getPersonnes());
     }
 
 
