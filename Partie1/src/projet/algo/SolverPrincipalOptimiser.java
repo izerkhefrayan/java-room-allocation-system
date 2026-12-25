@@ -11,13 +11,13 @@ import projet.modele.Solution;
 /**
  * Resolution automatique : minimiser le nombre de personnes jalouses.
  *
- * Evolution a partir de l'algorithme naif :
  *  ETAPE 1 : naif accelere (reutilise Solver.naif), utilise comme point de depart.
  *  ETAPE 2 : pretraitement (rang de chaque chambre, listes de voisins).
  *  ETAPE 3 : mise a jour incrementale du cout lors d'un echange.
  *  ETAPE 4 : recherche exhaustive (optimale) pour les petits groupes.
  *  ETAPE 5 : on cree 30 solutions de depart et on garde la meilleure.
- *  ETAPE 6 : un seul long recuit simule (2 s) a partir de cette solution.
+ *  ETAPE 6 : un seul long recuit simule (T_DEBUT = 0.3 -> T_FIN = 0.05).
+ *  ETAPE 7 : descente locale amelioree (ciblage jaloux, energie, don't-look bits).
  *
  * Convention : personnes et chambres numerotees de 0 a n-1.
  */
@@ -27,8 +27,10 @@ public class SolverPrincipalOptimiser {
     private static final int SEUIL_EXACT = 10;
     /** Nombre de solutions de depart creees avant le recuit. */
     private static final int NB_DEPARTS = 30;
-    /** Budget de temps du recuit (en nanosecondes) : 2 secondes. */
-    private static final long DUREE_MAX = 2_000_000_000L;
+    /** Budget de temps total (en nanosecondes) : 5 secondes. */
+    private static final long DUREE_MAX = 5_000_000_000L;
+    /** Marge reservee a la descente finale (en nanosecondes) : 50 ms. */
+    private static final long MARGE_DESCENTE = 50_000_000L;
     /** Temperatures de depart et de fin du recuit. */
     private static final double T_DEBUT = 0.3;
     private static final double T_FIN = 0.05;
@@ -36,11 +38,10 @@ public class SolverPrincipalOptimiser {
     private static final double ALPHA = 0.1;
 
     /**
-     * Point d'entree, a appeler depuis l'option 2 du menu.
+     * Point d'entree principal.
      *
      * @param personnes liste des personnes (preferences completes)
-     * @param deteste   deteste[i][j] vaut true si les personnes d'indices i et j
-     *                  ne s'aiment pas
+     * @param deteste   deteste[i][j] vaut true si i et j ne s'aiment pas
      * @return la meilleure affectation trouvee (jamais pire que la naive)
      * @throws PersonneSansPreferenceException si une preference manque
      */
@@ -53,14 +54,28 @@ public class SolverPrincipalOptimiser {
         etat.initialiser(Solver.naif(personnes, ordre));
 
         if (etat.cout == 0) {
-            return new Solution(etat.chambre.clone()); // impossible de faire mieux
+            return new Solution(etat.chambre.clone());
         }
         if (etat.n <= SEUIL_EXACT) {
-            return new Solution(exhaustif(etat));      // ETAPE 4
+            return new Solution(exhaustif(etat));
         }
+
         Random alea = new Random();
-        etat.initialiser(meilleurDepart(personnes, etat, ordre, alea)); // ETAPE 5
-        return new Solution(recuit(etat, alea));                        // ETAPE 6
+        long fin = System.nanoTime() + DUREE_MAX;
+        long finRecuit = fin - MARGE_DESCENTE;
+
+        // ETAPE 5 : multi-departs (on garde le meilleur sur 30)
+        etat.initialiser(meilleurDepart(personnes, etat, ordre, alea));
+
+        // ETAPE 6 : un seul long recuit simule
+        int[] meilleure = recuit(etat, alea, finRecuit);
+        etat.initialiser(meilleure);
+
+        // ETAPE 7 : descente amelioree sur la meilleure solution du recuit
+        if (etat.cout > 0) {
+            meilleure = descenteAmelioree(etat, fin);
+        }
+        return new Solution(meilleure);
     }
 
     /** Melange de Fisher-Yates : tous les ordres sont equiprobables. */
@@ -73,10 +88,7 @@ public class SolverPrincipalOptimiser {
         }
     }
 
-    // ------------------------------------------------------------------
     // ETAPES 2 et 3 : etat d'une affectation, mis a jour incrementalement
-    // ------------------------------------------------------------------
-
     private static final class Etat {
         final int n;
         final int[][] rang;    // rang[p][c] : position de la chambre c (0 = preferee)
@@ -198,7 +210,6 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPE 4 : petits groupes, toutes les permutations (algorithme de Heap)
-    /** Chaque permutation s'obtient de la precedente par UN seul echange. */
     private static int[] exhaustif(Etat etat) {
         int[] meilleure = etat.chambre.clone();
         int meilleurCout = etat.cout;
@@ -238,19 +249,18 @@ public class SolverPrincipalOptimiser {
         return meilleure;
     }
 
-    
     // ETAPE 6 : un seul long recuit simule
-    /** Part de l'affectation chargee dans etat et cherche pendant DUREE_MAX. */
-    private static int[] recuit(Etat etat, Random alea) {
+    private static int[] recuit(Etat etat, Random alea, long echeance) {
         int n = etat.n;
         int[] meilleure = etat.chambre.clone();
         int meilleurCout = etat.cout;
         double temperature = T_DEBUT;
         long debut = System.nanoTime();
+        long duree = Math.max(1L, echeance - debut);
 
         for (long it = 0; meilleurCout > 0; it++) {
             if ((it & 127) == 0) {
-                double avancement = (double) (System.nanoTime() - debut) / DUREE_MAX;
+                double avancement = (double) (System.nanoTime() - debut) / duree;
                 if (avancement >= 1) break;
                 temperature = T_DEBUT * Math.pow(T_FIN / T_DEBUT, avancement);
             }
@@ -275,18 +285,72 @@ public class SolverPrincipalOptimiser {
         return meilleure;
     }
 
-    /**
-     * Le cout d'abord ; les envies aident a departager. Avec la racine, passer de
-     * 1 envie a 0 compte beaucoup (1.0), passer de 16 a 15 presque pas (0.13).
-     */
+    // ETAPE 7 : descente amelioree (ciblage jaloux, energie, don't-look bits)
+    private static int[] descenteAmelioree(Etat etat, long echeance) {
+        int n = etat.n;
+        int[] meilleure = etat.chambre.clone();
+        int meilleurCout = etat.cout;
+
+        boolean[] actif = new boolean[n];
+        Arrays.fill(actif, true);
+
+        boolean progres = true;
+        int tests = 0;
+
+        boucle:
+        while (progres && meilleurCout > 0) {
+            if (System.nanoTime() > echeance) break;
+            progres = false;
+
+            for (int i = 0; i < n; i++) {
+                if (!actif[i]) continue;
+                if (etat.envies[i] == 0) {
+                    actif[i] = false;
+                    continue;
+                }
+                boolean ameliorePourI = false;
+
+                for (int j : etat.voisins[i]) {
+                    if ((++tests & 255) == 0 && System.nanoTime() > echeance) {
+                        break boucle;
+                    }
+                    if (!etat.prefere(i, etat.chambre[j])) continue;
+
+                    double energieAvant = energie(etat);
+                    etat.echanger(i, j);
+                    if (energie(etat) < energieAvant - 1e-9) {
+                        progres = true;
+                        ameliorePourI = true;
+
+                        actif[i] = true;
+                        actif[j] = true;
+                        for (int v : etat.voisins[i]) actif[v] = true;
+                        for (int v : etat.voisins[j]) actif[v] = true;
+
+                        if (etat.cout < meilleurCout) {
+                            meilleurCout = etat.cout;
+                            meilleure = etat.chambre.clone();
+                            if (meilleurCout == 0) break boucle;
+                        }
+                        break;
+                    } else {
+                        etat.echanger(i, j);
+                    }
+                }
+                if (!ameliorePourI) {
+                    actif[i] = false;
+                }
+            }
+        }
+        return meilleure;
+    }
+
+    /** Le cout d'abord ; les envies aident a departager (penalite concave). */
     private static double energie(Etat etat) {
         return etat.cout + ALPHA * etat.totalRacines;
     }
 
-    /**
-     * Choix cible : une personne jalouse, ou l'une de celles qu'elle envie.
-     * 1 fois sur 10, une personne quelconque (pour continuer a explorer).
-     */
+    /** Une personne jalouse ou qu'elle envie ; 1 fois sur 10, n'importe qui. */
     private static int choisirPersonne(Etat etat, Random alea) {
         if (etat.cout == 0 || alea.nextInt(10) == 0) {
             return alea.nextInt(etat.n);

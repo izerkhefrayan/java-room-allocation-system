@@ -8,6 +8,7 @@ import java.util.Map;
 import projet.exceptions.*;
 
 public class Groupe {
+    public static final int NB_MAX_NOMS_PAR_DEFAUT = 26;
 
     private int taille;
     private List<Personne> personnes ;
@@ -281,6 +282,13 @@ public class Groupe {
             }
         }
         return m;
+    }
+
+    public void remplirNomsParDefaut() throws PersonneException, ChambreException {
+        for (int i = 0; i < taille; i++) {
+            remplirPersonnes(String.valueOf((char) ('A' + i)));
+            remplirChambres(String.valueOf(i + 1));
+        }
     }
 
     
