@@ -24,7 +24,7 @@ public class TestPrototype {
             Solution solNaive = Solver.SolutionNaive(personnes);
 
             long debut = System.nanoTime();
-            Solution solOptimise = SolverPrincipalOptimiser.resoudre(personnes, deteste);
+            Solution solMultiDepMultiRecuit = SolverProf.resoudre(personnes, deteste);
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
             System.out.printf("%8d | %3d | %4d | %9d | %d ms%n",

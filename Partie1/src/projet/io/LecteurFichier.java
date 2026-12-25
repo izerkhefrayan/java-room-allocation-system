@@ -53,8 +53,11 @@ public class LecteurFichier {
                 numeroLigne++;
                 Categorie courante = FormatLigne.verifier(ligne, numeroLigne);
 
-                if (courante.compareTo(derniere) < 0) { //vrai ssi courante < derniere (exemple Chambre -> Personne ! fuux)
-                    throw new LigneFichierException("Ligne " + numeroLigne + " : les lignes " + courante.getMotCle() + "\" doivent etre placees avant les lignes \"" + derniere.getMotCle() + " ");
+                if (courante.compareTo(derniere) < 0) { // ordre non respecte (ex : une personne apres une chambre)
+                    throw new LigneFichierException("Ligne " + numeroLigne + " : les lignes " + courante.getMotCle() + "\" doivent etre placees avant les lignes \"" + derniere.getMotCle());
+                }
+                if (courante.compareTo(Categorie.CHAMBRE) > 0 && chambres.size() != personnes.size()) {
+                    throw new NombreChambresSuperieurPersonnesException("Ligne " + numeroLigne + " : il manque des chambres avant cette ligne (" + chambres.size() + " chambre(s) pour " + personnes.size() + " personne(s))");
                 }
                 derniere = courante;
 
