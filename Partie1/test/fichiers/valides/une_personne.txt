@@ -1,0 +1,3 @@
+personne(Alice).
+chambre(101).
+preferences(Alice,101).
