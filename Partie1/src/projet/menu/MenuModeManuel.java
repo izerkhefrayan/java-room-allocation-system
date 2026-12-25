@@ -4,16 +4,11 @@ import java.util.List;
 
 
 import projet.algo.Solver;
-import projet.exceptions.ChambreIllegalException;
-import projet.exceptions.ChambresNonRempliesException;
 import projet.exceptions.PersonneException;
-import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.PersonnePreferanceDejaDonneeException;
 import projet.exceptions.PersonneSansPreferenceException;
-import projet.exceptions.PreferencesInvalidesException;
 import projet.exceptions.ProjetException;
 import projet.exceptions.RelationInvalideException;
-import projet.exceptions.SaisieInvalideException;
 import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;

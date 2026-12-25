@@ -1,12 +1,6 @@
 package optimisationtests;
-
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
-import projet.modele.Personne;
-import projet.modele.Solution;
 
 /** Les scenarios de test, toujours les memes. */
 public class ListeScenarios {
