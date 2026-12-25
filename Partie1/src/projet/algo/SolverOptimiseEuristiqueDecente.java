@@ -20,7 +20,7 @@ public class SolverOptimiseEuristiqueDecente {
 
     private static final int SEUIL_EXACT = 10;
     private static final long DUREE_MAX = 2_000_000_000L;
-    private static final double T_DEBUT = 1.0;
+    private static final double T_DEBUT = 0.3;
     private static final double T_FIN = 0.05;
     private static final double POIDS_ENVIES = 0.1;
     private static final int REDEMARRAGES = 30;
