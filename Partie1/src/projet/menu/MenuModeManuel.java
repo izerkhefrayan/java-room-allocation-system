@@ -87,7 +87,7 @@ public class MenuModeManuel extends Menu {
             return false;
         }
         try {
-            Solution solution = Solver.SolutionNaive(groupe.getPersonnes());
+            Solution solution = Solver.solutionNaive(groupe.getPersonnes());
             new MenuAffectation(getSaisie(), groupe, solution).lancer();
             return true;
         } catch (PersonneSansPreferenceException e) {

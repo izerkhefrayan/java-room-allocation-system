@@ -23,7 +23,7 @@ public class TestPrototype {
             Solution solMultiDep = SolverPrincipalOptimiser.resoudre(personnes , deteste);
 
             long debut = System.nanoTime();
-            Solution solMultiDepMultiRecuit = SolverMultiDepDecente.resoudre(personnes, deteste);
+            Solution solMultiDepMultiRecuit = SolverProf.resoudre(personnes, deteste);
             long ms = (System.nanoTime() - debut) / 1_000_000;
 
             

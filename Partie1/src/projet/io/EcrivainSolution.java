@@ -32,7 +32,7 @@ public class EcrivainSolution {
             Files.createDirectories(parent);
         }
     } catch (IOException e) {
-        throw new FichierException("Erreur de création du dossier", e);
+        throw new FichierException("Impossible de creer le dossier de " + chemin + " : verifiez le chemin",e);
     }
 
     try (BufferedWriter bw = Files.newBufferedWriter(fichier)) {

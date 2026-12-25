@@ -21,7 +21,7 @@ public class Solver {
      * @return la solution obtenue
      * @throws PersonneSansPreferenceException si une personne n'a pas saisi toutes ses preferences
      */
-    public static Solution SolutionNaive(List<Personne> personnes)
+    public static Solution solutionNaive(List<Personne> personnes)
             throws PersonneSansPreferenceException {
         return new Solution(naif(personnes, ordreInitial(personnes.size())));
     }

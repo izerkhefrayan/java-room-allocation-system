@@ -272,5 +272,16 @@ public class Groupe {
         return false;
     }
 
+        /** Matrice symetrique : m[i][j] = true si les personnes i et j se detestent. */
+    public boolean[][] getMatriceRelations() {
+        boolean[][] m = new boolean[taille][taille];
+        for (int i = 0; i < taille; i++) {
+            for (int j : graphe.getVoisins(i)) {
+                m[i][j] = true;
+            }
+        }
+        return m;
+    }
+
     
 }
