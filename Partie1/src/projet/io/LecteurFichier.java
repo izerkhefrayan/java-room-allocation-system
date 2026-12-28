@@ -26,6 +26,7 @@ public class LecteurFichier {
     private List<String> chambres ;
     private List<String[]> detestes;
     private Map<String, String[]> preferences;  // personne -> chambres dans l ordre
+    private Set<String> relationsVues;
 
     /** @param chemin le fichier a lire */
     public LecteurFichier(String chemin) {
@@ -34,6 +35,7 @@ public class LecteurFichier {
         this.chambres=new ArrayList<>();
         this.detestes=new ArrayList<>();
         this.preferences=new HashMap<>();
+        this.relationsVues=new HashSet<>(); 
     }
 
     /**
@@ -162,6 +164,8 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
                 + b + " a deja ete declaree (deteste(x,y) et deteste(y,x) sont equivalents)");
     }
     detestes.add(new String[]{a, b});
+    relationsVues.add(a + "," + b);
+    relationsVues.add(b + "," + a);
 }
 
 /*si deja {a,b} alors {b,a} invalide*/
@@ -173,12 +177,7 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
      * @return true si deteste(a,b) ou deteste(b,a) est deja la
      */
     private boolean relationDejaDeclaree(String a, String b) {
-    for (String[] paire : detestes) {
-        if ((paire[0].equals(a) && paire[1].equals(b)) || (paire[0].equals(b) && paire[1].equals(a))) {
-            return true;
-        }
-    }
-    return false;
+        return relationsVues.contains(a + "," + b);
     }
 
     /**
