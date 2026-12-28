@@ -5,11 +5,23 @@ import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.*;
 
+/**
+ * Deuxieme menu du mode manuel : on part de la solution naive et l'utilisateur
+ * echange des chambres a la main pour essayer de faire mieux.
+ */
 public class MenuAffectation extends Menu {
 
     private final Groupe groupe;
+    /** l'affectation actuelle, elle change a chaque echange */
     private final Solution solution;
 
+    /**
+     * Prepare le menu et affiche la solution de depart.
+     *
+     * @param saisie   pour lire ce que tape l'utilisateur
+     * @param groupe   le groupe deja complet
+     * @param solution la solution de depart
+     */
     public MenuAffectation(Saisie saisie, Groupe groupe, Solution solution) {
         super(saisie);
         this.groupe = groupe;
@@ -57,6 +69,10 @@ public class MenuAffectation extends Menu {
         }
     }
 
+    /**
+     * Option 1 : demande deux noms et echange leurs chambres. Si un des noms
+     * n'existe pas on affiche l'erreur et rien ne change.
+     */
     private void echangerChambres() {
         try {
             int i = groupe.getIndiceAPartirDeNomPersonne(getSaisie().lireNomPersonne("Nom de la premiere personne"));
