@@ -2,8 +2,14 @@ package projet.io;
 
 import projet.exceptions.LigneFichierException;
 
+/**
+ * Verifie qu'une ligne du fichier est bien ecrite : motcle(nom1,nom2,...).
+ * Ici on regarde juste la forme de la ligne. Savoir si les personnes et les chambres
+ * existent vraiment, c'est LecteurFichier qui le fait.
+ */
 public final class FormatLigne {
 
+    /** Pas besoin de creer d'objet, tout est static. */
     private FormatLigne() {}
 
     /**
@@ -52,11 +58,25 @@ public final class FormatLigne {
         return categorie;
     }
 
+    /**
+     * Recupere ce qu'il y a entre les parentheses. A appeler apres verifier, sinon la ligne
+     * peut etre mal ecrite.
+     *
+     * @param ligne une ligne deja verifiee
+     * @return les noms separes par les virgules
+     */
     public static String[] getArguments(String ligne) {
         String l = ligne.trim();
         return l.substring(l.indexOf('(') + 1, l.indexOf(')')).split(",", -1);
     }
 
+    /**
+     * Verifie que les noms ne sont pas vides et qu'ils ont que des lettres et des chiffres.
+     *
+     * @param arguments   les noms entre les parentheses
+     * @param indiceLigne numero de la ligne, pour le message
+     * @throws LigneFichierException si un nom ne va pas
+     */
     private static void verifierNoms(String[] arguments, int indiceLigne) throws LigneFichierException {
         for (String nom : arguments) {
             if (nom.isEmpty()) {
@@ -68,6 +88,16 @@ public final class FormatLigne {
         }
     }
 
+    /**
+     * Verifie le nombre de noms : 1 pour personne et chambre, 2 pour deteste. Pour
+     * preferences on regarde juste qu'il y en a au moins 2, parce qu'ici on ne sait pas
+     * encore combien il y a de chambres.
+     *
+     * @param c           le type de la ligne
+     * @param nb          le nombre de noms trouves
+     * @param indiceLigne numero de la ligne, pour le message
+     * @throws LigneFichierException si le nombre n'est pas bon
+     */
     private static void verifierNombreArguments(Categorie c, int nb, int indiceLigne) throws LigneFichierException {
         int attendu = 0;
         if (c == Categorie.PERSONNE || c == Categorie.CHAMBRE) attendu = 1;

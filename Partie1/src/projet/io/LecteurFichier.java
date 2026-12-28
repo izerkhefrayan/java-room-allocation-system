@@ -18,6 +18,7 @@ import projet.exceptions.*;
  */
 public class LecteurFichier {
 
+    /** le fichier a lire */
     private String chemin;
 
     // infos memorisees pendant la lecture
@@ -26,6 +27,7 @@ public class LecteurFichier {
     private List<String[]> detestes;
     private Map<String, String[]> preferences;  // personne -> chambres dans l ordre
 
+    /** @param chemin le fichier a lire */
     public LecteurFichier(String chemin) {
         this.chemin = chemin;
         this.personnes=new ArrayList<>();
@@ -34,7 +36,12 @@ public class LecteurFichier {
         this.preferences=new HashMap<>();
     }
 
-    /** Point d'entree : lit, verifie, puis construit et retourne un groupe. */
+    /**
+     * Point d'entree : lit, verifie, puis construit et retourne un groupe.
+     *
+     * @return le groupe decrit dans le fichier
+     * @throws ProjetException des qu'on trouve une erreur, le message dit laquelle et a quelle ligne si possible
+     */
     public Groupe lire() throws ProjetException{
         lireEtVerifier();
         return construireGroupe();
@@ -42,6 +49,13 @@ public class LecteurFichier {
 
     // etape 1 : lecture et verification
 
+    /**
+     * Lit le fichier ligne par ligne et s'arrete a la premiere erreur. On verifie la forme
+     * de la ligne, l'ordre des lignes, puis le contenu selon la categorie. Les lignes vides
+     * sont acceptees seulement a la fin du fichier.
+     *
+     * @throws ProjetException si le fichier est illisible ou contient une erreur
+     */
     private void lireEtVerifier() throws ProjetException {
         Categorie derniere = Categorie.PERSONNE;
         int numeroLigne = 0;
@@ -89,6 +103,13 @@ public class LecteurFichier {
         verifierFinDeFichier();
     }
 
+    /**
+     * Memorise une personne.
+     *
+     * @param args  les noms de la ligne
+     * @param ligne numero de la ligne, pour le message
+     * @throws PersonneDoublonException si on l'a deja vue
+     */
     private void traiterPersonne(String[] args, int ligne) throws PersonneDoublonException{
         if (personnes.contains(args[0])) {
             throw new PersonneDoublonException("Ligne " + ligne + " : la personne " + args[0] + " est deja definie");
@@ -96,6 +117,14 @@ public class LecteurFichier {
         personnes.add(args[0]);
     }
 
+    /**
+     * Memorise une chambre.
+     *
+     * @param args  les noms de la ligne
+     * @param ligne numero de la ligne, pour le message
+     * @throws ChambreDoublonException si on l'a deja vue
+     * @throws NombreChambresSuperieurPersonnesException si il y a plus de chambres que de personnes
+     */
     private void traiterChambre(String[] args, int ligne)
         throws ChambreDoublonException, NombreChambresSuperieurPersonnesException{
         if (chambres.contains(args[0])) {
@@ -107,6 +136,14 @@ public class LecteurFichier {
         chambres.add(args[0]);
     }
 
+/**
+ * Memorise une relation deteste(a,b).
+ *
+ * @param args  les noms de la ligne
+ * @param ligne numero de la ligne, pour le message
+ * @throws PersonneInconnueException si a ou b n'est pas definie
+ * @throws RelationInvalideException si a et b sont la meme personne ou si la relation est deja la
+ */
 private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueException, RelationInvalideException {
     String a = args[0];
     String b = args[1];
@@ -128,6 +165,13 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
 }
 
 /*si deja {a,b} alors {b,a} invalide*/
+    /**
+     * Cherche si la relation est deja memorisee, dans un sens ou dans l'autre.
+     *
+     * @param a premiere personne
+     * @param b deuxieme personne
+     * @return true si deteste(a,b) ou deteste(b,a) est deja la
+     */
     private boolean relationDejaDeclaree(String a, String b) {
     for (String[] paire : detestes) {
         if ((paire[0].equals(a) && paire[1].equals(b)) || (paire[0].equals(b) && paire[1].equals(a))) {
@@ -137,6 +181,17 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     return false;
     }
 
+    /**
+     * Memorise les preferences d'une personne. Elle doit classer toutes les chambres, une
+     * seule fois chacune.
+     *
+     * @param args  la personne puis ses chambres
+     * @param ligne numero de la ligne, pour le message
+     * @throws LigneFichierException si il n'y a pas le bon nombre de chambres
+     * @throws PersonneInconnueException si la personne n'est pas definie
+     * @throws PersonnePreferanceDejaDonneeException si elle a deja une ligne preferences
+     * @throws ChambreIllegalException si une chambre n'existe pas ou est donnee deux fois
+     */
     private void traiterPreferences(String[] args, int ligne) throws LigneFichierException,
         PersonneInconnueException, PersonnePreferanceDejaDonneeException, ChambreIllegalException{
     int n = personnes.size();
@@ -169,6 +224,13 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     preferences.put(nom, choix);
 }
 
+    /**
+     * Les verifications qu'on peut faire seulement quand tout est lu.
+     *
+     * @throws FichierException si il n'y a personne dans le fichier ou si des preferences manquent
+     * @throws ChambreException si il n'y a pas autant de chambres que de personnes
+     * @throws PersonneException jamais lance pour l'instant
+     */
     private void verifierFinDeFichier() throws FichierException, ChambreException, PersonneException{
     if (personnes.isEmpty()) {
         throw new LigneFichierException("Le fichier ne definit aucune personne");
@@ -183,6 +245,12 @@ private void traiterDeteste(String[] args, int ligne) throws PersonneInconnueExc
     }
 }
 
+    /**
+     * Cree le groupe avec ce qu'on a memorise. A ce moment la tout est deja verifie.
+     *
+     * @return le groupe complet
+     * @throws ProjetException ne devrait pas arriver, vu que tout a ete verifie avant
+     */
     private Groupe construireGroupe() throws ProjetException {
         Groupe groupe = new Groupe(personnes.size());
         groupe.remplirPersonnes(personnes);
