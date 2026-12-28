@@ -1,0 +1,88 @@
+classDiagram
+direction TB
+class App {
+  +main(String[] args)$
+  -lancerModeFichier(String, Saisie)$
+  -lancerModeManuel(Saisie)$
+}
+class Menu {
+  <<abstract>>
+  -saisie : Saisie
+  +lancer()
+  #afficherAffectation(Groupe, Solution)
+  #afficherOptions()*
+  #getNombreOption()* int
+  #executer(int)* boolean
+}
+class MenuModeManuel {
+  -lancerAffectation() boolean
+}
+class MenuAffectation {
+  -echangerChambres()
+}
+class MenuModeFichier {
+  -cheminFichier : String
+  -solutionActuelle : Solution
+  +resolutionAutomatique()
+  -afficherAffectationEtCout()
+  -sauvegarder()
+}
+class Saisie {
+  -sc : Scanner
+  +saisirGroupe() Groupe
+  +saisirRelations(Groupe)
+  +saisirPreferences(Groupe)
+  +lireChoix(int, int) int
+  +lireNomFichier(String) String
+  +lireOuiNon(String) boolean
+}
+class SaisieUtil {
+  <<utility>>
+  +lireEntier(Scanner)$ int
+  +lirePremierMot(Scanner)$ String
+  +lireNMots(Scanner, int)$ String[]
+  +lireLigne(Scanner)$ String
+}
+class LecteurFichier {
+  -chemin : String
+  +lire() Groupe
+  -lireEtVerifier()
+  -construireGroupe() Groupe
+}
+class FormatLigne {
+  <<utility>>
+  +verifier(String, int)$ Categorie
+  +getArguments(String)$ String[]
+}
+class Categorie {
+  <<enumeration>>
+  PERSONNE
+  CHAMBRE
+  DETESTE
+  PREFERENCES
+}
+class EcrivainSolution {
+  -chemin : String
+  +ecrire(Groupe, Solution, boolean)
+}
+class Groupe
+class Solution
+Menu <|-- MenuModeManuel
+Menu <|-- MenuAffectation
+Menu <|-- MenuModeFichier
+Menu o-- Saisie
+App ..> MenuModeManuel : mode manuel
+App ..> MenuModeFichier : mode fichier
+App ..> LecteurFichier
+MenuModeManuel ..> MenuAffectation : ouvre
+MenuModeManuel --> Groupe
+MenuAffectation --> Groupe
+MenuAffectation --> Solution
+MenuModeFichier --> Groupe
+MenuModeFichier --> Solution
+MenuModeFichier ..> EcrivainSolution
+Saisie ..> SaisieUtil
+Saisie ..> Groupe
+LecteurFichier ..> FormatLigne
+LecteurFichier ..> Groupe : construit
+FormatLigne ..> Categorie

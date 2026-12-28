@@ -1,0 +1,5 @@
+personne(A).
+personne(B).
+personne(C).
+chambre(c1).
+chambre(c2).

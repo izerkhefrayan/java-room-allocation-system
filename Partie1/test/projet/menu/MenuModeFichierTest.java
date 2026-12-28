@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 import projet.exceptions.ProjetException;
 import projet.io.LecteurFichier;
 import projet.modele.Groupe;
+import projet.modele.Solution;
 
 /** Mode fichier : les quatre options du menu. */
 class MenuModeFichierTest {
@@ -40,11 +41,30 @@ class MenuModeFichierTest {
         assertTrue(sortie.contains("Cout de cette affectation"), sortie);
     }
 
+    /** La solution naive coute 1 ; il existe une affectation de cout 0. */
     @Test
-    void resolutionAutomatiqueTrouveLOptimum() throws ProjetException {
-        // B n'aime personne : au mieux il est seul jaloux, ou personne ne l'est
-        String sortie = jouer("2", "4");
-        assertTrue(sortie.matches("(?s).*jalouses\\) : [01]\\b.*"), sortie);
+    void resolutionAutomatiqueAmelioreLaSolution() throws ProjetException, IOException {
+        String source = "test/fichiers/valides/ameliorable.txt";
+        Groupe g = new LecteurFichier(source).lire();
+        Path f = dossier.resolve("s.txt");
+        String sortie = simuler(s -> {
+            try {
+                new MenuModeFichier(s, g, source).lancer();
+            } catch (ProjetException e) {
+                fail(e);
+            }
+        }, "1", "2", "3", f.toString(), "4");
+
+        int avant = sortie.indexOf("jalouses) : 1");
+        int apres = sortie.indexOf("jalouses) : 0");
+        assertTrue(avant >= 0 && apres > avant, sortie);
+        // le fichier contient bien la nouvelle solution, de cout 0
+        // (plusieurs affectations conviennent : on calcule le cout au lieu d'en imposer une)
+        int[] sauvee = Files.readAllLines(f).stream()
+                .filter(l -> l.startsWith("affectation("))
+                .mapToInt(l -> Integer.parseInt(l.replaceAll(".*,c(\\d+)\\)\\.", "$1")) - 1)
+                .toArray();
+        assertEquals(0, new Solution(sauvee).calculerCout(g));
     }
 
     @Test

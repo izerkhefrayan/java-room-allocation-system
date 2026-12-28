@@ -1,0 +1,60 @@
+classDiagram
+direction TB
+class Groupe {
+  -taille : int
+  +remplirPersonnes(String)
+  +remplirChambres(String)
+  +remplirPreferences(String, String[])
+  +remplirNomsParDefaut()
+  +ajouterRelation(String, String)
+  +estJaloux(int, int) boolean
+  +verifierPreferences() List~String~
+  +getMatriceRelations() boolean[][]
+}
+class Personne {
+  -nom : String
+  -preferences : int[]
+  +getNom() String
+  +getPreferences() int[]
+  +estComplete() boolean
+}
+class Chambre {
+  -nomChambre : String
+  +getNom() String
+}
+class GraphRelation {
+  -adjacence : Map
+  +ajouterRelation(int, int)
+  +estJaloux(int, int) boolean
+  +getVoisins(int) Set~Integer~
+}
+class Solution {
+  -solution : int[]
+  +echangerChambres(int, int)
+  +calculerCout(Groupe) int
+  +afficher(Groupe) String
+}
+class Solver {
+  <<utility>>
+  +solutionNaive(List~Personne~)$ Solution
+  +naif(List~Personne~, int[])$ int[]
+}
+class SolverPrincipalOptimiser {
+  <<utility>>
+  +resoudre(List~Personne~, boolean[][])$ Solution
+  -exhaustif(Etat)$ int[]
+  -recuit(Etat, Random, long)$ int[]
+  -descenteAmelioree(Etat, long)$ int[]
+}
+class Etat {
+  -chambre : int[]
+  -cout : int
+  +echanger(int, int)
+}
+Groupe *-- "1..*" Personne
+Groupe *-- "1..*" Chambre
+Groupe *-- "1" GraphRelation
+Solver ..> Solution : crée
+SolverPrincipalOptimiser ..> Solution : crée
+SolverPrincipalOptimiser ..> Solver
+SolverPrincipalOptimiser *-- Etat : classe interne

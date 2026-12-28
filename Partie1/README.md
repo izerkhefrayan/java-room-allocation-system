@@ -1,23 +1,29 @@
 # Organisation des chambres pour un voyage de groupe
 
-Projet 2026-2027, Partie 1.
+Projet 2026-2027, Programmation avancée et application (L3 Informatique,
+Université Paris Cité). Parties 1 et 2.
 
-Membres du projet : 
+Membres du projet :
   - Rayan Izerkhef
   - Mehdi Ait Taleb
   - Amir Barça
 
+Le programme attribue une chambre à chaque personne d'un groupe en essayant de
+minimiser le nombre de personnes jalouses. Une personne est jalouse si une
+personne qu'elle n'aime pas a une chambre qu'elle aurait préféré avoir.
+
 ## Prérequis
 
 - **JDK (Java Development Kit)** : il faut un JDK complet et pas seulement un
-  JRE, car la commande `javac` est nécessaire pour compiler. Le projet a été
-  développé et testé avec Java 25. Il n'utilise aucune fonctionnalité récente,
-  donc une version plus ancienne (Java 11 ou plus) devrait suffire.
-- **Aucune bibliothèque externe** : le projet n'utilise que la bibliothèque
-  standard de Java. Il n'y a ni Maven, ni Gradle, ni JUnit à installer
-  (le dossier `lib` n'est pas nécessaire).
-- **Un terminal** : PowerShell sous Windows, ou un terminal sous Linux et
-  macOS, pour lancer les commandes de compilation et d'exécution.
+  JRE, car la commande `javac` est nécessaire pour compiler. Java 11 ou plus
+  suffit pour le code source ; le projet et ses tests ont été vérifiés avec
+  Java 21.
+- **Aucune bibliothèque externe pour l'application** : elle n'utilise que la
+  bibliothèque standard de Java.
+- **JUnit 5, pour les tests seulement** : il n'est pas fourni dans l'archive et
+  doit être installé avant de lancer les tests (voir [Tests](#tests)). Une
+  connexion à Internet est nécessaire pour le télécharger.
+- **Un terminal** : PowerShell sous Windows, ou un terminal sous Linux et macOS.
 
 Pour vérifier que Java est bien installé, ces deux commandes doivent chacune
 afficher un numéro de version :
@@ -27,103 +33,33 @@ java -version
 javac -version
 ```
 
-Si `javac` n'est pas reconnu, il faut installer un JDK (par exemple
-Eclipse Temurin ou Oracle JDK) et vérifier qu'il est bien ajouté au `PATH`.
+Si `javac` n'est pas reconnu, il faut installer un JDK (par exemple Eclipse
+Temurin ou Oracle JDK) et vérifier qu'il est bien ajouté au `PATH`.
 
 ## Classe à exécuter
 
 La méthode `main` se trouve dans la classe **`projet.App`**
 (fichier `src/projet/App.java`).
 
-## Arborescence du projet
-
-```
-Partie1/
-├── README.md                          Ce fichier
-├── src/                               Code source de l'application
-│   └── projet/
-│       ├── App.java                   Point d'entrée (main) et menus console
-│       ├── algo/
-│       │   └── Solver.java            Algorithme d'attribution (solution naïve)
-│       ├── exceptions/
-│       │   ├── ChambreIllegalException.java
-│       │   ├── PersonneInconnueException.java
-│       │   ├── PersonneSansPreferenceException.java
-│       │   ├── PreferencesInvalidesException.java
-│       │   └── RelationInvalideException.java
-│       ├── modele/
-│       │   ├── GraphRelation.java     Graphe des relations entre personnes
-│       │   ├── NomPersonne.java       Énumération des noms (A à Z)
-│       │   ├── Personne.java          Une personne et ses préférences
-│       │   └── Solution.java          Une attribution de chambres
-│       └── util/
-│           └── SaisieUtil.java        Lecture sécurisée des saisies clavier
-└── testing/
-    ├── ProjectTests.java              Tests (sans bibliothèque externe)
-    └── README.md                      Comment lancer les tests
-```
-
-## Les packages et leur utilité
-
-Tout le code est dans le package racine `projet`, découpé en sous-packages
-selon le rôle de chaque classe.
-
-### `projet` (racine)
-- **`App`** : classe principale. Elle gère le dialogue avec l'utilisateur en
-  console : initialisation du groupe, menu de saisie (préférences, relations),
-  puis menu d'affectation (échange de chambres, calcul du coût).
-
-### `projet.modele`
-Les données du problème.
-- **`NomPersonne`** : énumération des noms possibles (A à Z). Elle vérifie
-  qu'un nom saisi est valide et appartient bien au groupe.
-- **`Personne`** : une personne, avec son nom et sa liste ordonnée de
-  préférences de chambres (saisie et validation incluses).
-- **`GraphRelation`** : graphe symétrique des relations entre personnes
-  (qui est en relation avec qui).
-- **`Solution`** : une attribution possible des chambres (une chambre par
-  personne). Permet d'échanger deux chambres, de calculer le coût et
-  d'afficher l'attribution.
-
-### `projet.algo`
-Les algorithmes.
-- **`Solver`** : calcule une solution naïve, où chaque personne reçoit sa
-  première préférence encore disponible.
-
-### `projet.exceptions`
-Les exceptions personnalisées, pour signaler précisément chaque erreur de
-saisie ou de données.
-- **`ChambreIllegalException`** : chambre hors limites ou déjà choisie
-  (indique l'indice de la préférence concernée).
-- **`PersonneInconnueException`** : nom de personne absent du groupe.
-- **`PersonneSansPreferenceException`** : une personne n'a pas encore
-  saisi toutes ses préférences.
-- **`PreferencesInvalidesException`** : préférences saisies invalides.
-- **`RelationInvalideException`** : relation interdite (par exemple une
-  personne avec elle-même).
-
-### `projet.util`
-Les outils réutilisables.
-- **`SaisieUtil`** : lecture du clavier qui redemande la saisie tant qu'elle
-  est invalide (entier non valide, ligne vide).
-
 ## Compilation et exécution
 
-Depuis le dossier `Partie1` (celui qui contient `src` et `testing`).
+Depuis le dossier `Partie1` (celui qui contient `src`).
 
 **Windows (PowerShell)**
 ```powershell
 mkdir out -Force
 $sources = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object FullName
-javac -d out $sources
-java -cp out projet.App
+javac -encoding UTF-8 -d out $sources
+java -cp out projet.App                          # mode manuel
+java -cp out projet.App chemin\vers\groupe.txt   # mode fichier
 ```
 
 **Linux / macOS**
 ```sh
 mkdir -p out
-javac -d out $(find src -name '*.java')
-java -cp out projet.App
+javac -encoding UTF-8 -d out $(find src -name '*.java')
+java -cp out projet.App                          # mode manuel
+java -cp out projet.App chemin/vers/groupe.txt   # mode fichier
 ```
 
 Le dossier `out` contient les fichiers compilés. Il peut être supprimé à tout
@@ -131,37 +67,196 @@ moment.
 
 ## Utilisation
 
-1. Saisir le nombre de personnes du groupe.
-2. Menu principal : ajouter les préférences de chaque personne (option 1),
-   ajouter des relations entre deux personnes (option 2), puis terminer
-   (option 3).
-3. Une première solution naïve est affichée, puis le menu d'affectation
-   permet d'échanger les chambres de deux personnes, d'afficher le nombre de
-   personnes jalouses, ou de quitter.
+### Mode manuel (sans argument)
+
+1. Saisir le nombre de personnes (de 1 à 26). Les personnes sont nommées A, B,
+   C... et les chambres 1, 2, 3...
+2. Menu principal :
+   - **1** : ajouter une relation « ne s'aiment pas » entre deux personnes ;
+   - **2** : ajouter les préférences d'une personne, par exemple `A 2 1 3`
+     (A préfère la chambre 2, puis la 1, puis la 3). Si ses préférences existent
+     déjà, le programme demande s'il faut les remplacer ;
+   - **3** : terminer. Chaque personne doit avoir ses préférences.
+3. Une première solution naïve est affichée, puis le menu d'affectation permet
+   d'échanger les chambres de deux personnes, d'afficher le nombre de personnes
+   jalouses, ou de quitter.
+
+### Mode fichier (chemin du fichier en argument)
+
+Le fichier doit définir, dans cet ordre : les personnes, les chambres, les
+relations puis les préférences.
+
+```
+personne(A).
+personne(B).
+chambre(c1).
+chambre(c2).
+deteste(A,B).
+preferences(A,c1,c2).
+preferences(B,c2,c1).
+```
+
+Les noms ne contiennent que des lettres sans accent et des chiffres. Le fichier
+est vérifié avant tout : en cas d'erreur, le programme s'arrête avec un message
+qui indique la cause et, si possible, la ligne.
+
+Menu :
+1. afficher l'affectation actuelle et son coût ;
+2. lancer la résolution automatique ;
+3. sauvegarder la solution actuelle (même format, suivi des lignes
+   `affectation(personne,chambre).`) ;
+4. fin.
+
+## Algorithme de résolution automatique
+
+La classe `SolverPrincipalOptimiser` va plus loin que l'algorithme approximatif
+proposé dans le sujet.
+
+1. **Solution naïve** comme point de départ. Si son coût est 0, on s'arrête.
+2. **Petits groupes (10 personnes ou moins)** : toutes les affectations sont
+   essayées (algorithme de Heap). Le résultat est **optimal**.
+3. **Grands groupes** (limite d'environ 5 secondes) :
+   - **30 départs** : la solution naïve et 29 solutions naïves obtenues avec un
+     ordre aléatoire des personnes ; on garde la meilleure ;
+   - **recuit simulé** : on échange deux chambres, en visant surtout les
+     personnes jalouses. Un échange qui dégrade la solution est parfois accepté,
+     de moins en moins souvent (température de 0,3 à 0,05), pour sortir des
+     minima locaux ;
+   - **descente locale** sur la meilleure solution trouvée.
+
+Pour départager des solutions de même coût, on ajoute une petite pénalité :
+0,1 fois la somme des racines carrées du nombre de personnes enviées par chacun.
+Après un échange, seuls les deux personnes concernées et leurs voisins sont
+recalculés.
+
+Pour les grands groupes, la solution n'est pas garantie optimale et peut varier
+d'une exécution à l'autre. Elle n'est jamais moins bonne que la solution naïve.
+
+Les diagrammes de classes sont dans [docs](docs/README.md).
+
+## Arborescence du projet
+
+```
+Partie1/
+├── README.md            Ce fichier
+├── installer-junit.ps1  Installation de JUnit (Windows)
+├── installer-junit.sh   Installation de JUnit (Linux, macOS)
+├── docs/                Diagrammes de classes
+├── src/projet/
+│   ├── App.java         Point d'entrée (main)
+│   ├── algo/            Algorithmes d'attribution
+│   ├── exceptions/      Exceptions du projet
+│   ├── io/              Lecture et écriture des fichiers
+│   ├── menu/            Menus des modes manuel et fichier
+│   ├── modele/          Données du problème
+│   ├── ui/              Dialogue avec l'utilisateur
+│   └── util/            Lecture sécurisée du clavier
+└── test/
+    ├── fichiers/        Fichiers de test valides et erronés
+    └── projet/          Tests JUnit
+```
+
+## Les packages et leur utilité
+
+### `projet` (racine)
+- **`App`** : choisit le mode manuel ou le mode fichier selon les arguments.
+
+### `projet.modele`
+- **`Groupe`** : le groupe complet (personnes, chambres, relations) et la
+  validation de ses données.
+- **`Personne`** : un nom et la liste ordonnée de ses préférences.
+- **`Chambre`** : une chambre et son nom.
+- **`GraphRelation`** : graphe symétrique des relations « ne s'aiment pas ».
+- **`Solution`** : une attribution des chambres ; échange, coût et affichage.
+
+### `projet.menu`
+- **`Menu`** : classe abstraite commune (affichage des options, lecture du choix).
+- **`MenuModeManuel`** : saisie des relations et des préférences.
+- **`MenuAffectation`** : échange de chambres et nombre de jaloux (mode manuel).
+- **`MenuModeFichier`** : les quatre options du mode fichier.
+
+### `projet.ui` et `projet.util`
+- **`Saisie`** : les questions posées à l'utilisateur.
+- **`SaisieUtil`** : lecture du clavier qui redemande la saisie tant qu'elle est
+  invalide.
+
+### `projet.io`
+- **`LecteurFichier`** : lit et vérifie un fichier, puis construit le groupe.
+- **`FormatLigne`** : vérifie la syntaxe d'une ligne.
+- **`Categorie`** : les types de lignes, dans l'ordre imposé.
+- **`EcrivainSolution`** : sauvegarde le groupe et la solution.
+
+### `projet.algo`
+- **`Solver`** : solution naïve, où chaque personne reçoit sa première préférence
+  encore disponible.
+- **`SolverPrincipalOptimiser`** : résolution automatique décrite ci-dessus.
+- **`SolverProf`** : version simple par échanges entre voisins, gardée pour
+  comparaison ; le programme ne l'utilise pas.
+
+### `projet.exceptions`
+Toutes héritent de **`ProjetException`**.
+
+| Famille | Exceptions |
+|---|---|
+| `PersonneException` | `PersonneDoublonException`, `PersonneInconnueException`, `PersonnesCompletesException` |
+| `ChambreException` | `ChambreDoublonException`, `ChambreIllegalException`, `ChambresNonRempliesException`, `NombreChambresSuperieurPersonnesException` |
+| `PreferencesException` | `PreferencesInvalidesException`, `PersonneSansPreferenceException`, `PersonnePreferanceDejaDonneeException` |
+| `FichierException` | `LigneFichierException`, `FichierDejaExistantException` |
+| Autres | `RelationInvalideException`, `SaisieInvalideException` |
 
 ## Tests
 
-Les instructions pour lancer les tests sont dans
-[`testing/README.md`](testing/README.md).
+Les 79 tests JUnit couvrent le mode manuel, le mode fichier (fichiers corrects et
+erronés), la sauvegarde, le calcul du coût et la résolution automatique. Ils se
+lancent depuis `Partie1`, car ils lisent `test/fichiers/`.
+
+### 1. Installer JUnit (une seule fois)
+
+Le script télécharge JUnit 1.11.4 depuis Maven Central, vérifie le fichier et le
+place dans `lib/junit.jar`.
+
+**Windows (PowerShell)**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer-junit.ps1
+```
+
+**Linux / macOS**
+```sh
+sh installer-junit.sh
+```
+
+Si le script ne fonctionne pas, télécharger
+[junit-platform-console-standalone 1.11.4](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar),
+le renommer `junit.jar` et le placer dans un dossier `lib`.
+
+### 2. Compiler et lancer les tests
+
+**Windows (PowerShell)**
+```powershell
+mkdir out -Force
+$sources = Get-ChildItem src,test -Recurse -Filter *.java | ForEach-Object FullName
+javac -encoding UTF-8 -d out -cp lib\junit.jar $sources
+java -jar lib\junit.jar execute -cp out --scan-classpath
+```
+
+**Linux / macOS**
+```sh
+mkdir -p out
+javac -encoding UTF-8 -d out -cp lib/junit.jar $(find src test -name '*.java')
+java -jar lib/junit.jar execute -cp out --scan-classpath
+```
 
 ## Fonctionnalités
 
 ### Implémentées
-- Saisie du nombre de personnes et initialisation des structures
-- Saisie des préférences de chambres de chaque personne, avec vérification
-  (chambre hors limites, doublons)
-- Saisie des relations entre personnes (relation symétrique,
-  refus des personnes inconnues et des relations avec soi-même)
-- Calcul d'une solution naïve (chaque personne reçoit sa première préférence
-  encore disponible)
-- Échange des chambres entre deux personnes
-- Calcul du coût d'une solution (nombre de personnes jalouses)
-- Affichage de l'attribution des chambres
-- Menus interactifs en console
+- Mode manuel : création du groupe, relations, préférences avec vérification,
+  confirmation avant de les remplacer
+- Solution naïve, échange de chambres, calcul du coût et affichage
+- Mode fichier : lecture et vérification avec messages d'erreur
+- Résolution automatique
+- Sauvegarde, avec confirmation avant d'écraser un fichier existant et refus
+  d'écraser le fichier qui décrit le groupe
+- Gestion des choix de menu et des saisies invalides
 
 ### Manquantes ou présentant des problèmes
-- À ce stade du développement, les personnes sont nommées automatiquement
-  (de A à Z) : le nom correspond à la lettre associée à son rang dans la liste.
-  Cela pourra être modifié dans la partie 2.
-- Le système gère au maximum 26 personnes. Cette limite pourra être assouplie
-  selon l'évolution du projet.
+- En mode manuel, le groupe est limité à 26 personnes (noms de A à Z).

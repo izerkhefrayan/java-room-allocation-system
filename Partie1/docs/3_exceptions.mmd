@@ -1,0 +1,33 @@
+classDiagram
+direction LR
+Exception <|-- ProjetException
+ProjetException <|-- PersonneException
+ProjetException <|-- ChambreException
+ProjetException <|-- PreferencesException
+ProjetException <|-- FichierException
+ProjetException <|-- RelationInvalideException
+ProjetException <|-- SaisieInvalideException
+PersonneException <|-- PersonneDoublonException
+PersonneException <|-- PersonneInconnueException
+PersonneException <|-- PersonnesCompletesException
+ChambreException <|-- ChambreDoublonException
+ChambreException <|-- ChambreIllegalException
+ChambreException <|-- ChambresNonRempliesException
+ChambreException <|-- NombreChambresSuperieurPersonnesException
+PreferencesException <|-- PreferencesInvalidesException
+PreferencesException <|-- PersonneSansPreferenceException
+PreferencesException <|-- PersonnePreferanceDejaDonneeException
+FichierException <|-- LigneFichierException
+FichierException <|-- FichierDejaExistantException
+class ProjetException {
+  <<abstract>>
+}
+class PersonneException {
+  <<abstract>>
+}
+class ChambreException {
+  <<abstract>>
+}
+class PreferencesException {
+  <<abstract>>
+}

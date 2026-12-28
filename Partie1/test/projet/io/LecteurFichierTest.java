@@ -74,12 +74,26 @@ class LecteurFichierTest {
         "chambres_manquantes_fin.txt,       NombreChambresSuperieurPersonnesException, 0"
     })
     void erreurDetectee(String fichier, String type, int ligne) {
+        // sans cela, un fichier de test absent pourrait faire reussir le test
+        assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("test/fichiers/erreurs", fichier)));
         ProjetException e = assertThrows(ProjetException.class, () -> lire("erreurs/" + fichier));
         assertEquals(type, e.getClass().getSimpleName(), e.getMessage());
         if (ligne > 0) {
             assertTrue(e.getMessage().matches("(?s).*[Ll]igne " + ligne + "\\b.*"),
                     "numero de ligne " + ligne + " attendu dans : " + e.getMessage());
         }
+    }
+
+    /** Erreurs sans numero de ligne : on verifie que le message explique la cause. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+        "preferences_manquantes.txt,  preferences de C",
+        "fichier_vide.txt,            aucune personne",
+        "chambres_manquantes_fin.txt, nombre de chambres"
+    })
+    void messageExpliqueLaCause(String fichier, String extrait) {
+        ProjetException e = assertThrows(ProjetException.class, () -> lire("erreurs/" + fichier));
+        assertTrue(e.getMessage().contains(extrait), e.getMessage());
     }
 
     @Test

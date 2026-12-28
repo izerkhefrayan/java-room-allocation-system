@@ -155,4 +155,14 @@ class MenuModeManuelTest {
         assertArrayEquals(new int[] {2, 1, 0}, prefs(0));
         assertArrayEquals(new int[] {1, 0, 2}, prefs(1));
     }
+
+    @Test
+    void choixInvalideDansLeMenuDAffectation() {
+        String sortie = jouer(
+                "2", "A 1 2 3", "2", "B 1 2 3", "2", "C 1 2 3", "3",
+                "7", "abc", "3");
+        assertTrue(sortie.contains("Votre choix doit etre"), sortie);
+        assertTrue(sortie.contains("Saisie invalide"), sortie);
+        assertTrue(sortie.contains("Fin du programme"), sortie);
+    }
 }

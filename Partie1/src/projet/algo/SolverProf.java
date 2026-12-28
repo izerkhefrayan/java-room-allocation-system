@@ -9,7 +9,7 @@ import projet.modele.Personne;
 import projet.modele.Solution;
 
 public class SolverProf {
-        private static final long DUREE_MAX = 2_000_000_000L;   // 2 secondes, en nanosecondes   // nombre de tentatives d'echange
+        private static final long DUREE_MAX = 5_000_000_000L;   // 2 secondes, en nanosecondes   // nombre de tentatives d'echange
         private static final long GRAINE = 1;    // meme graine = meme resultat
 
     /**
