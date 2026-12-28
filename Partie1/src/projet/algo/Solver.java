@@ -55,7 +55,12 @@ public class Solver {
         return chambre;
     }
 
-    /** Retourne l'ordre naturel 0, 1, ..., n-1. */
+    /**
+     * Retourne l'ordre naturel 0, 1, ..., n-1.
+     *
+     * @param n nombre de personnes
+     * @return le tableau 0, 1, ..., n-1
+     */
     public static int[] ordreInitial(int n) {
         int[] ordre = new int[n];
         for (int i = 0; i < n; i++) ordre[i] = i;

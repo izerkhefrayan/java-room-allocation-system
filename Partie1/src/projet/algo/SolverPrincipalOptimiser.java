@@ -44,6 +44,8 @@ public class SolverPrincipalOptimiser {
      * @param deteste   deteste[i][j] vaut true si i et j ne s'aiment pas
      * @return la meilleure affectation trouvee (jamais pire que la naive)
      * @throws PersonneSansPreferenceException si une preference manque
+     * @throws IllegalArgumentException si la matrice n'a pas la bonne taille ou si des preferences
+     *         sont invalides
      */
     public static Solution resoudre(List<Personne> personnes, boolean[][] deteste)
             throws PersonneSansPreferenceException {
@@ -78,7 +80,12 @@ public class SolverPrincipalOptimiser {
         return new Solution(meilleure);
     }
 
-    /** Melange de Fisher-Yates : tous les ordres sont equiprobables. */
+    /**
+     * Melange de Fisher-Yates : tous les ordres sont equiprobables.
+     *
+     * @param t    le tableau a melanger, il est modifie
+     * @param alea generateur aleatoire
+     */
     private static void melanger(int[] t, Random alea) {
         for (int i = t.length - 1; i > 0; i--) {
             int j = alea.nextInt(i + 1);
@@ -89,6 +96,10 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPES 2 et 3 : etat d'une affectation, mis a jour incrementalement
+    /**
+     * Une affectation avec tout ce qu'il faut pour connaitre son cout tout de suite.
+     * Quand on echange deux chambres on corrige juste ce qui change, on ne recompte pas tout.
+     */
     private static final class Etat {
         final int n;
         final int[][] rang;    // rang[p][c] : position de la chambre c (0 = preferee)
@@ -101,6 +112,14 @@ public class SolverPrincipalOptimiser {
         double totalRacines;   // somme des racines des envies, sert a departager
         final double[] racine; // racine[e] = sqrt(e), calculee une seule fois (0..n)
 
+        /**
+         * Fait le pretraitement (rangs et voisins). Il faut ensuite appeler initialiser pour
+         * charger une affectation.
+         *
+         * @param personnes liste des personnes
+         * @param deteste   la matrice des relations
+         * @throws PersonneSansPreferenceException si une preference manque
+         */
         Etat(List<Personne> personnes, boolean[][] deteste)
                 throws PersonneSansPreferenceException {
             n = personnes.size();
@@ -143,7 +162,11 @@ public class SolverPrincipalOptimiser {
             }
         }
 
-        /** Charge une affectation et calcule tout depuis zero : O(n + aretes). */
+        /**
+         * Charge une affectation et calcule tout depuis zero : O(n + aretes).
+         *
+         * @param affectation affectation[p] = la chambre de p, elle est recopiee
+         */
         void initialiser(int[] affectation) {
             System.arraycopy(affectation, 0, chambre, 0, n);
             cout = 0;
@@ -155,12 +178,23 @@ public class SolverPrincipalOptimiser {
             for (int p = 0; p < n; p++) recalculer(p);
         }
 
-        /** Vrai si p prefere la chambre c a la sienne. */
+        /**
+         * Vrai si p prefere la chambre c a la sienne.
+         *
+         * @param p la personne
+         * @param c la chambre a comparer
+         * @return true si p prefere c
+         */
         boolean prefere(int p, int c) {
             return rang[p][c] < rang[p][chambre[p]];
         }
 
-        /** Change le compteur d'envies de p et tient a jour le cout. */
+        /**
+         * Change le compteur d'envies de p et tient a jour le cout.
+         *
+         * @param p      la personne
+         * @param valeur son nouveau nombre d'envies
+         */
         private void fixerEnvies(int p, int valeur) {
             totalRacines += racine[valeur] - racine[envies[p]];
             envies[p] = valeur;
@@ -175,7 +209,11 @@ public class SolverPrincipalOptimiser {
             }
         }
 
-        /** Recompte les envies d'une personne : O(degre de p). */
+        /**
+         * Recompte les envies d'une personne : O(degre de p).
+         *
+         * @param p la personne
+         */
         private void recalculer(int p) {
             int total = 0;
             for (int v : voisins[p]) {
@@ -184,7 +222,13 @@ public class SolverPrincipalOptimiser {
             fixerEnvies(p, total);
         }
 
-        /** Une personne detestee par x passe de la chambre "avant" a "apres". */
+        /**
+         * Une personne detestee par x passe de la chambre "avant" a "apres".
+         *
+         * @param x     la personne dont on corrige les envies
+         * @param avant l'ancienne chambre de l'autre
+         * @param apres sa nouvelle chambre
+         */
         private void voisinDeplace(int x, int avant, int apres) {
             int e = envies[x];
             if (prefere(x, avant)) e--;
@@ -196,6 +240,9 @@ public class SolverPrincipalOptimiser {
          * ETAPE 3 : echange les chambres de a et b (a different de b).
          * Seuls a, b et leurs voisins peuvent changer d'etat : O(deg(a)+deg(b)).
          * Refaire le meme echange annule.
+         *
+         * @param a une personne
+         * @param b une autre personne
          */
         void echanger(int a, int b) {
             int ca = chambre[a];
@@ -210,6 +257,14 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPE 4 : petits groupes, toutes les permutations (algorithme de Heap)
+    /**
+     * Teste toutes les affectations possibles, donc le resultat est forcement optimal.
+     * On passe d'une affectation a la suivante avec un seul echange, et on s'arrete si
+     * on tombe sur un cout de 0.
+     *
+     * @param etat l'etat de depart (la solution naive)
+     * @return la meilleure affectation
+     */
     private static int[] exhaustif(Etat etat) {
         int[] meilleure = etat.chambre.clone();
         int meilleurCout = etat.cout;
@@ -233,6 +288,17 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPE 5 : 30 solutions de depart (la naive initiale + 29 aleatoires)
+    /**
+     * Lance le naif avec 29 ordres au hasard et garde le meilleur (la solution naive
+     * de base compte aussi).
+     *
+     * @param personnes liste des personnes
+     * @param etat      l'etat qui contient deja la solution naive
+     * @param ordre     tableau des indices, il est melange a chaque fois
+     * @param alea      generateur aleatoire
+     * @return la meilleure affectation des 30
+     * @throws PersonneSansPreferenceException si une preference manque
+     */
     private static int[] meilleurDepart(List<Personne> personnes, Etat etat,
             int[] ordre, Random alea) throws PersonneSansPreferenceException {
         int[] meilleure = etat.chambre.clone();
@@ -250,6 +316,17 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPE 6 : un seul long recuit simule
+    /**
+     * Le recuit simule. On echange deux personnes : si c'est mieux on garde, si c'est moins
+     * bien on garde quand meme avec une probabilite exp(-delta / temperature). Ca permet de
+     * sortir des minimums locaux. La temperature baisse avec le temps, donc a la fin on
+     * n'accepte presque plus les mauvais echanges.
+     *
+     * @param etat     l'etat de depart
+     * @param alea     generateur aleatoire
+     * @param echeance moment ou il faut s'arreter (en nanosecondes)
+     * @return la meilleure affectation vue pendant tout le recuit
+     */
     private static int[] recuit(Etat etat, Random alea, long echeance) {
         int n = etat.n;
         int[] meilleure = etat.chambre.clone();
@@ -286,6 +363,15 @@ public class SolverPrincipalOptimiser {
     }
 
     // ETAPE 7 : descente amelioree (ciblage jaloux, energie, don't-look bits)
+    /**
+     * On finit en gardant que les echanges qui ameliorent. Chaque personne jalouse essaye de
+     * prendre la chambre d'un voisin qu'elle envie. Si rien ne marche pour elle on ne la
+     * reteste pas (actif = false), sauf si ca bouge autour d'elle.
+     *
+     * @param etat     l'etat de depart
+     * @param echeance moment ou il faut s'arreter (en nanosecondes)
+     * @return la meilleure affectation trouvee
+     */
     private static int[] descenteAmelioree(Etat etat, long echeance) {
         int n = etat.n;
         int[] meilleure = etat.chambre.clone();
@@ -345,12 +431,23 @@ public class SolverPrincipalOptimiser {
         return meilleure;
     }
 
-    /** Le cout d'abord ; les envies aident a departager (penalite concave). */
+    /**
+     * Le cout d'abord ; les envies aident a departager (penalite concave).
+     *
+     * @param etat l'etat a evaluer
+     * @return cout + ALPHA * somme des racines des envies
+     */
     private static double energie(Etat etat) {
         return etat.cout + ALPHA * etat.totalRacines;
     }
 
-    /** Une personne jalouse ou qu'elle envie ; 1 fois sur 10, n'importe qui. */
+    /**
+     * Une personne jalouse ou qu'elle envie ; 1 fois sur 10, n'importe qui.
+     *
+     * @param etat l'etat actuel
+     * @param alea generateur aleatoire
+     * @return l'indice de la personne choisie
+     */
     private static int choisirPersonne(Etat etat, Random alea) {
         if (etat.cout == 0 || alea.nextInt(10) == 0) {
             return alea.nextInt(etat.n);
