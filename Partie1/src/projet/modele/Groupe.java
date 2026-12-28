@@ -86,12 +86,6 @@ public class Groupe {
         return this.personnes;
     }
 
-    /** @return le graphe des relations */ 
-    public GraphRelation getGraphe() {
-        return this.graphe;
-    }
-
-
     /**
      * @param i indice de la chambre
      * @return la chambre numero i
@@ -103,22 +97,6 @@ public class Groupe {
     /** @return le nombre de personnes du groupe */
     public int getTailleGroupe(){
         return taille;
-    }
-
-    /** @param chambres la nouvelle liste de chambres */
-    public void setChambres(List<Chambre> chambres) {
-        this.chambres = chambres;
-    }
-
-    /** @return la map nom de personne -> indice */
-    public Map<String, Integer> getNomPersonneIndice() {
-        return this.nomPersonneIndice;
-    }
-
-
-    /** @return la map nom de chambre -> indice */
-    public Map<String, Integer> getNomChambreIndice() {
-        return this.nomChambreIndice;
     }
 
     /**

@@ -1,5 +1,6 @@
 package projet;
 
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 import projet.exceptions.ProjetException;
@@ -30,6 +31,8 @@ public class App {
             } else {
                 lancerModeManuel(saisie);
             }
+        }catch (NoSuchElementException e) {
+            System.out.println("\nSaisie interrompue : fin du programme.");
         }
     }
 
