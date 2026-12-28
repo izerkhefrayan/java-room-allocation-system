@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Locale;
+import java.nio.file.Paths;
 
 import javax.imageio.ImageIO;
 
@@ -40,7 +41,7 @@ public class Comparaison {
     private static final String[] ALGOS = {"Naif", "Sujet", "Notre algorithme"};
     private static final Color[] COULEURS = {
         new Color(0x257de0), new Color(0xf47230), new Color(0x00b894)};
-    private static final String DOSSIER = "docs";
+    private static final String DOSSIER = Paths.get("docs", "Algorithmes", "comparaisons des algorithmes").toString();
 
     // bilan de notre algorithme contre celui du sujet, sur tous les groupes
     private static int gagnes = 0;
