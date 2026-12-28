@@ -148,8 +148,9 @@ Partie1/
 │   │   │   ├── comparaison_taille.png   Courbes selon la taille du groupe
 │   │   │   └── resultats.csv            Résultats bruts des comparaisons
 │   │   └── parametrage de l'algorithme/
-│   │       ├── reglage.csv              Données de réglage (T_DEBUT, ALPHA)
-│   │       └── reglage.html             Page HTML du réglage
+│   │   │    ├── reglage.csv              Données de réglage (T_DEBUT, ALPHA)
+│   │   │    └── reglage.html             Page HTML du réglage
+│   │   └── explication_algorithme_optimisaton.pdf
 │   └── Diagramme/
 │       ├── 1_modele_et_algorithmes.mmd  Source Mermaid (modèle et algos)
 │       ├── 1_modele_et_algorithmes.png  Diagramme modèle et algorithmes
