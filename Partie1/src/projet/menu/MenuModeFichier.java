@@ -14,13 +14,27 @@ import projet.modele.Solution;
 import projet.ui.Saisie;
 import projet.algo.SolverPrincipalOptimiser;
 
+/**
+ * Menu du mode fichier : afficher l'affectation, chercher une meilleure solution,
+ * sauvegarder ou quitter. Au debut la solution est la naive.
+ */
 public class MenuModeFichier extends Menu{
 
     private final static int NOMBREOPTION = 4;
+    /** la meilleure solution trouvee pour l'instant */
     private Solution solutionActuelle;
+    /** le fichier du groupe, pour ne pas l'ecraser en sauvegardant */
     private final String cheminFichier;
     private Groupe groupe;
 
+    /**
+     * Prepare le menu avec la solution naive comme point de depart.
+     *
+     * @param saisie        pour lire ce que tape l'utilisateur
+     * @param groupe        le groupe lu dans le fichier
+     * @param cheminFichier le chemin de ce fichier
+     * @throws PersonneSansPreferenceException si une personne n'a pas toutes ses preferences
+     */
     public MenuModeFichier(Saisie saisie, Groupe groupe, String cheminFichier)throws PersonneSansPreferenceException{
         super(saisie);
         this.groupe=groupe;
@@ -67,6 +81,10 @@ public boolean executer(int choix){
                 + solutionActuelle.calculerCout(groupe));
     }
 
+    /**
+     * Option 2 : lance notre algorithme. On garde la nouvelle solution seulement si elle
+     * est meilleure, comme ca relancer l'option ne peut pas faire perdre une bonne solution.
+     */
     public void resolutionAutomatique(){
         System.out.println("Recherche en cours...");
         try {
@@ -82,9 +100,8 @@ public boolean executer(int choix){
     }
 
     /**
-     * Option 3 : demande un nom de fichier (different de celui du groupe) et y
-     * enregistre la solution actuelle. Si le fichier existe deja, demande
-     * confirmation avant de le remplacer.
+     * Option 3 : enregistre la solution actuelle dans un fichier. On refuse le fichier du
+     * groupe, et si le fichier existe deja on demande avant de l'ecraser.
      */
     private void sauvegarder() {
         try {
@@ -114,10 +131,12 @@ public boolean executer(int choix){
     }
     
     /**
-     * Verifie si le nom donne designe le fichier qui decrit le groupe.
-     * Les deux chemins sont ramenes a leur forme absolue avant comparaison,
-     * @param nomFichier le nom saisi par l'utilisateur
-     * @return true si c'est le fichier source, false sinon
+     * Regarde si l'utilisateur a donne le fichier du groupe. On compare les chemins
+     * absolus, sinon "a.txt" et "./a.txt" auraient l'air differents.
+     *
+     * @param nomFichier le nom tape par l'utilisateur
+     * @return true si c'est le fichier du groupe
+     * @throws InvalidPathException si le nom contient des caracteres interdits
      */
     private boolean estMemeFichier(String nomFichier) throws InvalidPathException {
         return Paths.get(nomFichier).toAbsolutePath().normalize()

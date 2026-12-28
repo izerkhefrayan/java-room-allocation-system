@@ -13,10 +13,18 @@ import projet.modele.Groupe;
 import projet.modele.Solution;
 import projet.ui.Saisie;
 
+/**
+ * Menu du mode manuel (sans fichier) : l'utilisateur tape les relations et les
+ * preferences, puis on passe au menu d'affectation.
+ */
 public class MenuModeManuel extends Menu {
 
     private final Groupe groupe;
 
+    /**
+     * @param saisie pour lire ce que tape l'utilisateur
+     * @param groupe le groupe a remplir, les personnes et les chambres ont deja leurs noms
+     */
     public MenuModeManuel(Saisie saisie, Groupe groupe) {
         super(saisie);
         this.groupe = groupe;
@@ -73,7 +81,12 @@ public class MenuModeManuel extends Menu {
         }
     }
 
-    /** @return true si le menu d'affectation a ete lance (et termine), false si la saisie n'est pas prete */
+    /**
+     * Option 3 : si tout le monde a ses preferences, on calcule la solution naive et on
+     * ouvre le menu d'affectation. Sinon on affiche les noms de ceux a qui il en manque.
+     *
+     * @return true si le menu d'affectation a ete fait, false si il manque des choses
+     */
     private boolean lancerAffectation() {
         List<String> PersonneAvecProblemes=groupe.verifierPreferences();
         if (!PersonneAvecProblemes.isEmpty()){
