@@ -9,9 +9,5 @@ public class FichierDejaExistantException extends FichierException {
         super("Le fichier " + chemin + " existe deja.");
         this.chemin = chemin;
     }
-
-    public String getChemin() {
-        return chemin;
-    }
     
 }

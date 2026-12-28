@@ -23,7 +23,4 @@ public class ChambreIllegalException extends ChambreException {
         this.indiceArret = -1;
     }
 
-    public int getIndiceArret() {
-        return this.indiceArret;
-    }
 }

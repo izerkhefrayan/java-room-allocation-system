@@ -21,7 +21,4 @@ public class PersonneInconnueException extends PersonneException {
         super("Personne inconnue ou hors du groupe");
     }
 
-    public String getNom() {
-        return this.nom;
-    }
 }

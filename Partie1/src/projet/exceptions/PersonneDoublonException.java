@@ -20,7 +20,4 @@ public class PersonneDoublonException extends PersonneException {
         super("il existe au moins une personne en doublon dans le groupe");
     }
 
-    public int getIndice() {
-        return this.indice;
-    }
 }

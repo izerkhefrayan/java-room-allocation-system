@@ -22,11 +22,4 @@ public class RelationInvalideException extends ProjetException {
         super(message);
     }
 
-    public int getI() {
-        return this.i;
-    }
-
-    public int getJ() {
-        return this.j;
-    }
 }
