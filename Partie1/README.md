@@ -132,7 +132,7 @@ recalculés.
 Pour les grands groupes, la solution n'est pas garantie optimale et peut varier
 d'une exécution à l'autre. Elle n'est jamais moins bonne que la solution naïve.
 
-Les diagrammes de classes sont dans [docs](docs/README.md).
+Les diagrammes de classes sont dans [docs/Diagramme](docs/Diagramme/README.md)
 
 ## Arborescence du projet
 
@@ -141,7 +141,23 @@ Partie1/
 ├── README.md            Ce fichier
 ├── installer-junit.ps1  Installation de JUnit (Windows)
 ├── installer-junit.sh   Installation de JUnit (Linux, macOS)
-├── docs/                Diagrammes de classes
+├── docs/
+|   ├── Algorithmes/
+│   │   ├── comparaisons des algorithmes/
+│   │   │   ├── comparaison_densite.png  Courbes selon la densité d'ennemis
+│   │   │   ├── comparaison_taille.png   Courbes selon la taille du groupe
+│   │   │   └── resultats.csv            Résultats bruts des comparaisons
+│   │   └── parametrage de l'algorithme/
+│   │       ├── reglage.csv              Données de réglage (T_DEBUT, ALPHA)
+│   │       └── reglage.html             Page HTML du réglage
+│   └── Diagramme/
+│       ├── 1_modele_et_algorithmes.mmd  Source Mermaid (modèle et algos)
+│       ├── 1_modele_et_algorithmes.png  Diagramme modèle et algorithmes
+│       ├── 2_menus_et_fichiers.mmd      Source Mermaid (menus et fichiers)
+│       ├── 2_menus_et_fichiers.png      Diagramme menus, saisie et fichiers
+│       ├── 3_exceptions.mmd             Source Mermaid (exceptions)
+│       ├── 3_exceptions.png             Diagramme des exceptions
+│       └── README.md                    Présentation des diagrammes
 ├── optimisationtests/   Comparaison des algorithmes
 ├── src/projet/
 │   ├── App.java         Point d'entrée (main)
@@ -207,9 +223,26 @@ Toutes héritent de **`ProjetException`**.
 
 ## Comparaison des algorithmes
 
-Le dossier `optimisationtests` compare la solution naïve, l'algorithme du sujet et
-le nôtre sur des groupes aléatoires. Depuis `Partie1`, sous Windows :
+Le dossier `optimisationtests` permet de comparer les performances de la
+solution naïve (`Solver`), de l'algorithme du sujet (`SolverProf`) et du nôtre
+(`SolverPrincipalOptimiser`) sur des groupes aléatoires :
 
+- **`Scenario`** : génère des instances de test reproductibles (taille, densité
+  de relations « ne s'aiment pas », homogénéité des préférences et graine),
+  propose aussi des scénarios garantis de coût optimal 0 (`genererCoutZero`), et
+  calcule le nombre de personnes jalouses d'une solution de façon indépendante.
+- **`Comparaison`** : lance les trois algorithmes sur 20 groupes aléatoires par
+  point (à partir de la graine `101`, distincte des graines `1` à `3` utilisées
+  pour le réglage), d'abord en faisant varier la taille du groupe (`10`, `26`,
+  `50`, `100`, `200`, `500` à densité `0.3`), puis en faisant varier la densité
+  d'ennemis (`0.05`, `0.1`, `0.3`, `0.5`, `0.7` pour `100` personnes). Elle
+  affiche en console les tableaux de résultats, le bilan face à `SolverProf` et
+  un contrôle des temps maximums d'exécution.
+
+L'exécution peut durer une demi-heure et les résultats sont écrits dans docs/
+(resultats.csv, comparaison_taille.png et comparaison_densite.png).
+
+Depuis `Partie1`, sous Windows :
 ```powershell
 mkdir out -Force
 $sources = Get-ChildItem src,optimisationtests -Recurse -Filter *.java | ForEach-Object FullName
