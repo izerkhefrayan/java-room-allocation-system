@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Reglage du recuit</title><style>
+:root{color-scheme:light;--bg:#fff;--tx:#191919;--t2:#666;--gr:#e6e6e6;--s0:#257de0;--s1:#f47230;--s2:#00b894;--s3:#f2a600;--s4:#ee7fac}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--tx:#efefef;--t2:#9c9c9c;--gr:#333;--s0:#338ced;--s1:#e76624;--s2:#00a888;--s3:#d28e05;--s4:#e24d8b}}
+body{background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px}
+h1{font-size:22px}h2{font-size:17px;margin:36px 0 4px}p{color:var(--t2);margin:4px 0}svg{width:100%;height:auto;display:block}
+text{fill:var(--t2);font-size:12px}.lg span{margin-right:16px;color:var(--t2)}.lg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+table{border-collapse:collapse;margin-top:8px}td,th{padding:4px 14px;text-align:right;border-bottom:1px solid var(--gr);font-variant-numeric:tabular-nums}.m{font-weight:700;outline:2px solid var(--tx)}
+</style></head><body><h1>Quel T_DEBUT et quel ALPHA ?</h1>
+<p>Score = 100 x cout / cout naif. Plus la courbe est basse, mieux c'est. L'axe vertical ne part pas de 0.</p><div id='r'></div><script>
+const T=[0.1, 0.3, 1.0, 3.0],A=[0.0, 0.01, 0.1, 0.3],D=[{nom:'Tous les groupes (moyenne)',v:[[66.56,66.58,65.31,74.17],[70.52,71.03,64.56,66.43],[78.60,79.81,73.16,69.49],[80.04,79.98,73.72,77.18]]},{nom:'n100',v:[[63.35,62.07,62.99,65.39],[61.65,62.53,61.76,62.97],[61.71,62.91,61.73,62.09],[64.88,62.85,63.29,62.94]]},{nom:'n200',v:[[75.26,75.63,76.62,78.61],[77.41,76.43,76.25,76.84],[78.57,78.57,76.39,77.21],[77.59,77.94,78.36,78.39]]},{nom:'n500 hasard',v:[[47.54,48.12,55.71,68.51],[83.56,72.81,55.70,66.46],[95.82,95.38,94.68,94.42],[95.82,95.82,95.82,95.82]]},{nom:'n1000',v:[[90.68,90.49,89.58,90.49],[90.78,90.42,89.69,91.19],[92.32,93.20,91.19,91.45],[92.83,92.73,92.36,92.18]]},{nom:'zero n200',v:[[32.43,33.43,17.28,50.91],[19.53,33.61,14.40,10.53],[51.16,56.67,23.70,0.40],[55.90,57.89,20.17,41.70]]},{nom:'zero n1000',v:[[90.14,89.73,89.69,91.11],[90.17,90.38,89.59,90.60],[92.01,92.16,91.29,91.36],[93.21,92.63,92.34,92.05]]}];
+document.getElementById('r').innerHTML=D.map(g=>{
+ const all=g.v.flat(),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo||1)*.1,y0=lo-pad,y1=hi+pad;
+ const X=i=>60+i*600/Math.max(1,T.length-1),Y=v=>20+(y1-v)/(y1-y0)*230;let s='';
+ for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;s+=`<line x1='50' x2='670' y1='${Y(v)}' y2='${Y(v)}' stroke='var(--gr)'/><text x='44' y='${Y(v)+4}' text-anchor='end'>${v.toFixed(1)}</text>`}
+ T.forEach((t,i)=>s+=`<text x='${X(i)}' y='272' text-anchor='middle'>${t}</text>`);
+ s+=`<text x='360' y='292' text-anchor='middle'>T_DEBUT</text>`;
+ A.forEach((a,j)=>{s+=`<polyline fill='none' stroke='var(--s${j})' stroke-width='2' points='${T.map((t,i)=>X(i)+','+Y(g.v[i][j])).join(' ')}'/>`;
+  T.forEach((t,i)=>s+=`<circle cx='${X(i)}' cy='${Y(g.v[i][j])}' r='5' fill='var(--s${j})' stroke='var(--bg)' stroke-width='2'/><circle cx='${X(i)}' cy='${Y(g.v[i][j])}' r='12' fill='transparent'><title>T_DEBUT ${t}, ALPHA ${a} : ${g.v[i][j].toFixed(1)}</title></circle>`)});
+ const lg=A.map((a,j)=>`<span><i style='background:var(--s${j})'></i>ALPHA ${a}</span>`).join('');
+ const tb='<table><tr><th>T_DEBUT</th>'+A.map(a=>`<th>ALPHA ${a}</th>`).join('')+'</tr>'+T.map((t,i)=>`<tr><th>${t}</th>`+A.map((a,j)=>`<td class='${g.v[i][j]===lo?'m':''}'>${g.v[i][j].toFixed(1)}</td>`).join('')+'</tr>').join('')+'</table>';
+ return `<h2>${g.nom}</h2><div class='lg'>${lg}</div><svg viewBox='0 0 700 300'>${s}</svg>${tb}`}).join('');
+</script></body></html>

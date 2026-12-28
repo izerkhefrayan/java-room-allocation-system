@@ -4,19 +4,24 @@ import java.util.*;
 import projet.exceptions.PersonneInconnueException;
 import projet.exceptions.RelationInvalideException;
 
-/** GraphRelation : modelise les personnes qui sont en relation 
- * deux personne A et B sont en relation si et seulement si A deteste B et B deteste A (symetrie) */
+
+/**
+ * Le graphe des relations "ne s'aiment pas" entre les personnes.
+ * Les personnes sont representees par leur indice (0 a n-1).
+ * La relation est symetrique : si A deteste B alors B deteste A.
+ */
 
 public class GraphRelation {
 
-    /** List de personne : contient touts les objets personnes cree
-    *  Map pour chaque personne du groupe (Cle) associe une liste de personnes dont elle est en relation (valeurs)
-    */
+    /** Pour chaque personne (cle), l'ensemble des personnes qu'elle n'aime pas (valeur). */
     private Map<Integer, Set<Integer>> adjacence ;
 
 
-    // un fichier qui contient un doublon dans le nom (meme si c est deux perosnne differente) pose probleme le programme doit immediatement s'arrete!!!!!
-    // donc un doublon detecter on leve une excpetion qui sera propager pour etre traiter dans le main!!
+    /**
+     * Cree un graphe sans aucune relation.
+     *
+     * @param n nombre de personnes
+     */
     public GraphRelation(int n ){
         this.adjacence = new HashMap<>();
         for (int i = 0; i < n; i++) {
@@ -24,6 +29,13 @@ public class GraphRelation {
         }
     }
     
+    /**
+     * Donne toutes les personnes que i n'aime pas.
+     *
+     * @param i indice de la personne
+     * @return les indices de ses voisins dans le graphe (vide si elle n'en a pas)
+     * @throws IllegalArgumentException si l'indice i n'existe pas
+     */
     public Set<Integer> getVoisins(int i) throws IllegalArgumentException{ 
         if (!adjacence.containsKey(i)) {
             throw new IllegalArgumentException("Personne inconnue (indice " + i + ")");
@@ -32,18 +44,23 @@ public class GraphRelation {
     }
     
 
-    /** deux personnes si elles se detestent (sont en relation) {vrai,faux}
-     * @param i personne 1
-     * @param j personne 2
-     * @return boolean {vrai,faux}
-     * @throws IllegalArgumentException si personne 1 ou personne 2 n'existe pas ca leve une exception
-     */ 
+    /**
+     * Regarde si deux personnes se detestent.
+     *
+     * @param i indice de la premiere personne
+     * @param j indice de la deuxieme personne
+     * @return true si elles se detestent, false sinon
+     * @throws IllegalArgumentException si l'indice i n'existe pas
+     */
     public boolean estJaloux(int i, int j) throws IllegalArgumentException {
         return getVoisins(i).contains(j);
     }
 
-   /**
-     * Ajoute une relation symetrique entre les personnes d'indices i et j.
+    /**
+     * Ajoute une relation entre i et j, dans les deux sens.
+     *
+     * @param i indice de la premiere personne
+     * @param j indice de la deuxieme personne
      * @throws PersonneInconnueException si i ou j n'existe pas
      * @throws RelationInvalideException si i == j ou si la relation existe deja
      */
@@ -59,6 +76,4 @@ public class GraphRelation {
         adjacence.get(i).add(j);
         adjacence.get(j).add(i);
     }
-    
-
 }

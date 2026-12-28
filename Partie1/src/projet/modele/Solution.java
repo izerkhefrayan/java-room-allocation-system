@@ -1,44 +1,60 @@
 package projet.modele;
 import java.util.List;
 
-/** Classe solution : c'est une classe qui contient une solution
- * possible a chaque preference de distribution de chambre 
- * elle contient un tableau de taille n(le nombre de personne)
- * premiere case->chambre attribue a la premiere personne
- * deuxieme case ->chambre attribue a la deuxieme personne ....
- * un objet Solution = une solution possible */
-
+/**
+ * Une solution possible : quelle chambre est donnee a quelle personne.
+ * La case i du tableau contient l'indice de la chambre de la personne i.
+ */
 
 public class Solution {
 
+    /** solution[i] = indice de la chambre de la personne i */
     private int[] solution;
 
+    /**
+     * Cree une solution pas encore remplie (que des 0).
+     *
+     * @param n nombre de personnes
+     */    
     public Solution(int n ){
         solution = new int[n];
     }
 
+    /** @param solution le tableau des chambres deja rempli */
     public Solution(int[] solution){
         this.solution=solution;
     }
-    /** return la chambre attribue a la personne numero : index+1 */
+    
+    /**
+     * @param index indice de la personne
+     * @return l'indice de la chambre qu'elle a
+     */
     public int getChambreAttribuee(int index) {
         return solution[index];
     }
 
+    /**
+     * Echange les chambres de deux personnes.
+     *
+     * @param premierIndex  indice de la premiere personne
+     * @param deuxiemeIndex indice de la deuxieme personne
+     */
     public void echangerChambres(int premierIndex, int deuxiemeIndex) {
         int chambre = solution[premierIndex];
         solution[premierIndex] = solution[deuxiemeIndex];
         solution[deuxiemeIndex] = chambre;
     }
 
-    /** le cout n'est pas incremente si la personne a obtenu sa chambre prefere
-    * le cout n'est pas incremente si sa chambre preferee n'est pas donné a la personne dont elle est jalouse
-    * le cout est incremente une fois seulement si la personne n a pas obtenu sa chambre preferee mais elle a ete donné
-    * a la personne dont elle est jalosue
-    * @throws IllegalArgumentException estJaloux souleve une erreur si les indices passé en parametre reference pas des personnes existantes 
-    * @param graphe prend un graphe qui modelise les personnes qui se detestent entre elles
-    * @see Personne
-    * @see GraphRelation  */
+    /**
+     * Calcule le cout de la solution, c'est a dire le nombre de personnes jalouses.
+     * Pour chaque personne on parcourt les chambres qu'elle prefere a la sienne : si une
+     * de ces chambres est chez quelqu'un qu'elle deteste, elle est jalouse. Elle compte
+     * pour 1 meme si elle est jalouse de plusieurs personnes.
+     *
+     * @param groupe le groupe (pour les preferences et les relations)
+     * @return le nombre de personnes jalouses
+     * @throws IllegalArgumentException si une chambre n'est attribuee a personne
+     */
     public int calculerCout(Groupe groupe) throws IllegalArgumentException{
     List<Personne> personnes=groupe.getPersonnes ();
     int cout=0;
@@ -65,6 +81,12 @@ public class Solution {
 
     }
 
+    /**
+     * Cherche qui a une chambre.
+     *
+     * @param x indice de la chambre
+     * @return l'indice de la personne qui l'a, ou -1 si personne ne l'a
+     */
     private int trouverPosition(int x){
         for (int i = 0; i < solution.length; i++){
             if (solution[i] == x){
@@ -75,8 +97,12 @@ public class Solution {
     }
     
 
-    /**A:1 */
-    /** Affichage avec le nom de chaque personne recupere dans le graphe */
+    /**
+     * Affichage au format demande, une personne par ligne : A:1
+     *
+     * @param g le groupe, pour recuperer les noms
+     * @return le texte a afficher
+     */  
     public String afficher(Groupe g) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < solution.length; i++) {
@@ -88,16 +114,18 @@ public class Solution {
         return sb.toString();
     }
     
-    //to string ici affiche la solution et les numero (moins lisible)
+    /**
+     * Affiche la solution avec les numeros au lieu des noms, moins lisible que
+     * afficher mais pas besoin du groupe.
+     *
+     * @return le texte a afficher
+     */
     public String toString() {
-    StringBuilder sb = new StringBuilder("la solution est : \n");
-    for (int i = 0; i < solution.length; i++) {
-        sb.append("Attribution de la chambre ").append(solution[i])
-          .append(" a la personne numero ").append(i + 1).append("\n");
+        StringBuilder sb = new StringBuilder("la solution est : \n");
+        for (int i = 0; i < solution.length; i++) {
+            sb.append("Attribution de la chambre ").append(solution[i])
+            .append(" a la personne numero ").append(i + 1).append("\n");
+        }
+        return sb.toString();
     }
-    return sb.toString();
-}
-
-
-
 }

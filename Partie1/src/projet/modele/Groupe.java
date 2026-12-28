@@ -7,17 +7,31 @@ import java.util.Map;
 
 import projet.exceptions.*;
 
+/**
+ * Le groupe qui part en voyage : les personnes, les chambres et qui deteste qui.
+ * Chaque personne et chaque chambre a un indice (0 a n-1) qui correspond a son
+ * ordre d'ajout. Les deux maps servent a retrouver cet indice a partir du nom.
+ */
 public class Groupe {
+    /** Nombre max de personnes en mode manuel, vu qu'on les nomme de A a Z. */
     public static final int NB_MAX_NOMS_PAR_DEFAUT = 26;
-
+    
+    /** nombre de personnes (et donc de chambres) */
     private int taille;
     private List<Personne> personnes ;
+    /** nom de la personne -> son indice dans la liste */
     private Map<String, Integer> nomPersonneIndice;
+      /** les relations "ne s'aiment pas" */
     private GraphRelation graphe;
     private List<Chambre> chambres;
+    /** nom de la chambre -> son indice dans la liste */
     private Map<String,Integer> nomChambreIndice;
 
-
+    /**
+     * Cree un groupe vide, il faut ensuite ajouter les personnes et les chambres.
+     *
+     * @param n nombre de personnes du groupe
+     */
     public Groupe(int n){
         this.taille= n;
         this.personnes= new ArrayList<>();
@@ -29,10 +43,12 @@ public class Groupe {
     }
     
 
-    /**recup le numero de la personne a partir de son nom
-     * 
-     * @param nom 
-     * @return
+    /**
+     * Recupere l'indice d'une personne a partir de son nom.
+     *
+     * @param nom nom de la personne
+     * @return son indice
+     * @throws PersonneInconnueException si personne ne porte ce nom
      */
     public int getIndiceAPartirDeNomPersonne(String nom) throws PersonneInconnueException{
         Integer i = nomPersonneIndice.get(nom);
@@ -40,65 +56,98 @@ public class Groupe {
         return i ; 
     }
 
+    /**
+     * Recupere l'indice d'une chambre a partir de son nom.
+     *
+     * @param nom nom de la chambre
+     * @return son indice
+     * @throws ChambreIllegalException si la chambre n'existe pas
+     */
     public int getIndiceAPartirDeNomChambre(String nom) throws ChambreIllegalException{
         Integer i = nomChambreIndice.get(nom);
         if (i==null) throw new ChambreIllegalException("la chambre "+nom+" n'existe pas");
         return i ; 
     }
 
+    /**
+     * Regarde si deux personnes se detestent (voir GraphRelation).
+     *
+     * @param i indice de la premiere personne
+     * @param j indice de la deuxieme personne
+     * @return true si elles se detestent
+     * @throws IllegalArgumentException si l'indice i n'existe pas
+     */
     public boolean estJaloux(int i , int j) throws IllegalArgumentException{
         return graphe.estJaloux(i,j);
     }
 
-
+    /** @return la liste des personnes, dans l'ordre des indices */
     public List<Personne> getPersonnes() {
         return this.personnes;
     }
 
+    /** @param personnes la nouvelle liste de personnes */
     public void setPersonnes(List<Personne> personnes) {
         this.personnes = personnes;
     }
 
+    /** @return le graphe des relations */ 
     public GraphRelation getGraphe() {
         return this.graphe;
     }
 
+    /** @param graphe le nouveau graphe */
     public void setGraphe(GraphRelation graphe) {
         this.graphe = graphe;
     }
 
+    /** @return la liste des chambres, dans l'ordre des indices */
     public List<Chambre> getChambres() {
         return this.chambres;
     }
 
+    /**
+     * @param i indice de la chambre
+     * @return la chambre numero i
+     */
     public Chambre getChambre(int i ){
         return chambres.get(i);
     }
 
+    /** @return le nombre de personnes du groupe */
     public int getTailleGroupe(){
         return taille;
     }
 
+    /** @param chambres la nouvelle liste de chambres */
     public void setChambres(List<Chambre> chambres) {
         this.chambres = chambres;
     }
 
+    /** @return la map nom de personne -> indice */
     public Map<String, Integer> getNomPersonneIndice() {
         return this.nomPersonneIndice;
     }
 
+    /** @param nomPersonneIndice la nouvelle map nom de personne -> indice */
     public void setNomPersonneIndice(Map<String, Integer> nomPersonneIndice) {
         this.nomPersonneIndice = nomPersonneIndice;
     }
 
+    /** @return la map nom de chambre -> indice */
     public Map<String, Integer> getNomChambreIndice() {
         return this.nomChambreIndice;
     }
 
+    /** @param nomChambreIndice la nouvelle map nom de chambre -> indice */
     public void setNomChambreIndice(Map<String, Integer> nomChambreIndice) {
         this.nomChambreIndice = nomChambreIndice;
     } 
 
+    /**
+     * @param i indice de la personne
+     * @return la personne numero i
+     */
     public Personne getPersonne(int i ){
         return personnes.get(i);
     }
@@ -142,9 +191,15 @@ public class Groupe {
     
 
     /**
- * Remplit les preferences d'une personne a partir des noms de chambres,
- * de la plus preferee a la moins preferee. //menu manuel
- */
+     * Remplit les preferences d'une seule personne.
+     *
+     * @param nomPersonne  nom de la personne
+     * @param nomsChambres noms des chambres, de la preferee a la moins aimee
+     * @throws PersonneInconnueException si la personne n'existe pas
+     * @throws ChambreIllegalException si une chambre n'existe pas ou est donnee deux fois
+     * @throws PreferencesInvalidesException si il n'y a pas le bon nombre de chambres
+     * @throws ChambresNonRempliesException si les chambres du groupe ne sont pas encore creees
+     */
     public void remplirPreferences(String nomPersonne, String[] nomsChambres)
             throws PersonneInconnueException, ChambreIllegalException, PreferencesInvalidesException, ChambresNonRempliesException {
 
@@ -172,9 +227,14 @@ public class Groupe {
         personnes.get(indicePersonne).setPreferences(preferance);
     }
 
-        /**
-     * Remplit les preferences de toutes les personnes du groupe. Mode fichier 
-     * @param preferencesParPersonne nom de la personne -> ses chambres, de la plus preferee a la moins preferee
+    /**
+     * Remplit les preferences de tout le monde d'un coup (mode fichier).
+     *
+     * @param preferencesParPersonne nom de la personne -> ses chambres, de la preferee a la moins aimee
+     * @throws PersonneException si une personne n'existe pas
+     * @throws ChambreException si une chambre n'existe pas ou est donnee deux fois
+     * @throws PreferencesException si une personne n'a pas de preferences ou pas le bon nombre
+     * @throws ChambresNonRempliesException si les chambres du groupe ne sont pas encore creees
      */
     public void remplirPreferences(Map<String, String[]> preferencesParPersonne)
             throws PersonneException, ChambreException,
@@ -190,8 +250,12 @@ public class Groupe {
     }
 
 
-
-    //remplir les chmabre et les rajotue a la liste MODE Fichier  
+    /**
+     * Ajoute une chambre au groupe.
+     *
+     * @param nom nom de la chambre
+     * @throws ChambreIllegalException si la chambre existe deja ou si on a deja toutes les chambres
+     */
     public void remplirChambres(String nom) throws ChambreIllegalException {
         if (chambres.size() >= taille) {
             throw new ChambreIllegalException("toutes les chambres ont deja ete saisies");
@@ -203,6 +267,12 @@ public class Groupe {
         chambres.add(new Chambre(nom));
     }
 
+    /**
+     * Ajoute plusieurs chambres, dans l'ordre de la liste.
+     *
+     * @param chambres noms des chambres
+     * @throws ChambreException si une des chambres ne peut pas etre ajoutee
+     */ 
     public void remplirChambres(List<String> chambres) throws ChambreException{
         for (String chambre: chambres){
             remplirChambres(chambre);
@@ -210,12 +280,11 @@ public class Groupe {
     }
 
 
-        /**
-     * Ajoute une personne au groupe.
+    /**
+     * Ajoute une personne au groupe. Pour l'instant elle n'a pas de preferences.
      *
      * @param nom nom de la personne
-     * @throws PersonneException si une personne porte déjà ce nom
-     *                           ou si le groupe a déjà toutes ses personnes
+     * @throws PersonneException si le nom est deja pris ou si le groupe est complet
      */
     public void remplirPersonnes(String nom) throws PersonneException {
         if (personnes.size() >= taille) {
@@ -229,10 +298,10 @@ public class Groupe {
     }
 
     /**
-     * Ajoute plusieurs personnes au groupe, dans l'ordre de la liste.
+     * Ajoute plusieurs personnes, dans l'ordre de la liste.
      *
      * @param noms noms des personnes
-     * @throws PersonneException 
+     * @throws PersonneException si une des personnes ne peut pas etre ajoutee
      */
     public void remplirPersonnes(List<String> noms) throws PersonneException {
         for (String nom : noms) {
@@ -241,22 +310,23 @@ public class Groupe {
     }
 
     /**
-     * Ajoute une relation entre deux personnes.
+     * Ajoute une relation "ne s'aiment pas" entre deux personnes.
      *
-     * @param nom1 nom de la personne 1
-     * @param nom2 nom de la deuxième personne
+     * @param nom1 nom de la premiere personne
+     * @param nom2 nom de la deuxieme personne
      * @throws PersonneInconnueException si un des deux noms est inconnu
-     * @throws RelationInvalideException si la relation a saisir est incorrect
+     * @throws RelationInvalideException si c'est deux fois la meme personne ou si la relation existe deja
      */
     public void ajouterRelation(String nom1, String nom2) throws PersonneInconnueException, RelationInvalideException {
         graphe.ajouterRelation(getIndiceAPartirDeNomPersonne(nom1), getIndiceAPartirDeNomPersonne(nom2));
     }
 
-    /** 
+    /**
+     * Ajoute plusieurs relations (mode fichier).
      *
-     * @param relations liste de paires de noms {nom1, nom2}
+     * @param relations liste de paires {nom1, nom2}
      * @throws PersonneInconnueException si un des noms est inconnu
-     * @throws RelationInvalideException si une relation est invalide (personne avec elle-meme, doublon)
+     * @throws RelationInvalideException si une des relations est invalide
      */
     public void ajouterRelations(List<String[]> relations)
             throws PersonneInconnueException, RelationInvalideException {
@@ -265,7 +335,11 @@ public class Groupe {
         }
     }
 
-
+    /**
+     * Verifie qu'il y a autant de chambres que de personnes.
+     *
+     * @return true si c'est le cas
+     */
     public boolean chambreEstInitialisee(){
         if(chambres.size()==personnes.size()){
             return true;
@@ -273,7 +347,11 @@ public class Groupe {
         return false;
     }
 
-        /** Matrice symetrique : m[i][j] = true si les personnes i et j se detestent. */
+    /**
+     * Donne le graphe sous forme de matrice, c'est ce que le solveur utilise.
+     *
+     * @return une matrice m ou m[i][j] est vrai si i et j se detestent
+     */
     public boolean[][] getMatriceRelations() {
         boolean[][] m = new boolean[taille][taille];
         for (int i = 0; i < taille; i++) {
@@ -284,12 +362,18 @@ public class Groupe {
         return m;
     }
 
+    /**
+     * Donne des noms automatiques : A, B, C... pour les personnes et 1, 2, 3... pour
+     * les chambres. Utilise en mode manuel, donc avec 26 personnes max.
+     *
+     * @throws PersonneException si le groupe a deja des personnes
+     * @throws ChambreException si le groupe a deja des chambres
+     */
     public void remplirNomsParDefaut() throws PersonneException, ChambreException {
         for (int i = 0; i < taille; i++) {
             remplirPersonnes(String.valueOf((char) ('A' + i)));
             remplirChambres(String.valueOf(i + 1));
         }
     }
-
     
 }
