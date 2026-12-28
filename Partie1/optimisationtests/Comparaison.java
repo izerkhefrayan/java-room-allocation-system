@@ -131,9 +131,7 @@ public class Comparaison {
         return couts;
     }
 
-    // ------------------------------------------------------------------
-    // Affichage des resultats
-    // ------------------------------------------------------------------
+
 
     private static String[] textes(int[] valeurs) {
         String[] t = new String[valeurs.length];

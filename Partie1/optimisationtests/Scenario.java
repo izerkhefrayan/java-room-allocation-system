@@ -12,10 +12,15 @@ import projet.modele.Solution;
 /** Un scenario de test : les personnes (avec leurs preferences) et qui deteste qui. */
 public class Scenario {
 
+    /** Les personnes, leur indice dans la liste c'est leur numero. */
     private final List<Personne> personnes;
     /** deteste[i][j] = true si les personnes i et j se detestent (matrice symetrique). */
     private final boolean[][] deteste;
 
+    /**
+     * @param personnes les personnes avec leurs preferences
+     * @param deteste   qui deteste qui (matrice symetrique)
+     */
     public Scenario(List<Personne> personnes, boolean[][] deteste) {
         this.personnes = personnes;
         this.deteste = deteste;
@@ -28,6 +33,7 @@ public class Scenario {
      * @param densite    probabilite que deux personnes se detestent, entre 0 et 1
      * @param popularite 0 = gouts au hasard, 1 = chambres populaires, 10 = gouts presque identiques
      * @param graine     graine du generateur aleatoire
+     * @return le scenario genere
      */
     public static Scenario generer(int n, double densite, double popularite, long graine) {
         Random r = new Random(graine);
@@ -72,15 +78,22 @@ public class Scenario {
         return new Scenario(personnes, deteste);
     }
 
+    /** @return les personnes du scenario */
     public List<Personne> getPersonnes() {
         return personnes;
     }
 
+    /** @return la matrice qui dit qui deteste qui */
     public boolean[][] getDeteste() {
         return deteste;
     }
 
-    /** Nombre de personnes jalouses dans cette solution, quel que soit l'algo qui l'a trouvee. */
+    /**
+     * Nombre de personnes jalouses dans cette solution, quel que soit l'algo qui l'a trouvee.
+     *
+     * @param solution la solution a evaluer
+     * @return le nombre de jaloux
+     */
     public int cout(Solution solution) {
         int cout = 0;
         for (int p = 0; p < personnes.size(); p++) {
@@ -89,7 +102,13 @@ public class Scenario {
         return cout;
     }
 
-    /** p est jalouse si un de ses ennemis a une chambre qu'elle prefere a la sienne. */
+    /**
+     * p est jalouse si un de ses ennemis a une chambre qu'elle prefere a la sienne.
+     *
+     * @param p        indice de la personne
+     * @param solution la solution a evaluer
+     * @return true si p est jalouse
+     */
     private boolean estJalouse(int p, Solution solution) {
         int n = personnes.size();
         int[] prefs = personnes.get(p).getPreferences();
@@ -108,7 +127,11 @@ public class Scenario {
  * Genere un scenario dont le cout optimal est 0 : on choisit d'abord une solution
  * cachee, puis on ajoute "deteste" seulement entre des gens qui ne s'envient pas.
  *
+ * @param n          nombre de personnes (et de chambres)
  * @param densite probabilite de se detester, parmi les paires autorisees
+ * @param popularite pareil que dans generer
+ * @param graine     graine du generateur aleatoire
+ * @return un scenario ou on sait qu'il existe une solution sans aucun jaloux
  */
 public static Scenario genererCoutZero(int n, double densite, double popularite, long graine) {
     List<Personne> personnes = generer(n, 0, popularite, graine).getPersonnes(); // sans ennemis
