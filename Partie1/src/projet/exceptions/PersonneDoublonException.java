@@ -5,19 +5,8 @@ package projet.exceptions;
  */
 public class PersonneDoublonException extends PersonneException {
 
-    private int indice = -1;
-
-    public PersonneDoublonException(String nom, int indice) {
-        super("la personne suivante: " + nom + " est en doublon dans le groupe");
-        this.indice = indice;
-    }
-
+    /** @param message le message affiche a l'utilisateur */
     public PersonneDoublonException(String message) {
         super(message);
     }
-
-    public PersonneDoublonException() {
-        super("il existe au moins une personne en doublon dans le groupe");
-    }
-
 }

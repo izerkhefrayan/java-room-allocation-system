@@ -1,9 +1,5 @@
 package projet.modele;
 
-import projet.exceptions.ChambreIllegalException;
-
-
-
 
 /** Une personne du groupe, avec son nom et ses preferences de chambres. */
 public class Personne {
@@ -47,24 +43,6 @@ public class Personne {
         return "Nom personne: "+nom+"\n"+str.toString();
     } 
 
-    /**
-     * Enregistre une seule preference.
-     *
-     * @param rang    position dans la liste (0 = la preferee)
-     * @param chambre indice de la chambre
-     * @throws ChambreIllegalException si la chambre n'existe pas ou si elle est deja avant dans la liste
-     */
-    public void setPreference(int rang, int chambre) throws ChambreIllegalException {
-        if (chambre < 0 || chambre >= preferences.length) {
-            throw new ChambreIllegalException("numero de chambre invalide", rang);
-        }
-        for (int i = 0; i < rang; i++) {
-            if (preferences[i] == chambre) {
-                throw new ChambreIllegalException("la chambre fait deja partie des preferences", rang);
-            }
-        }
-        preferences[rang] = chambre;
-    }
 
     /**
      * Verifie si toutes les preferences ont ete donnees.

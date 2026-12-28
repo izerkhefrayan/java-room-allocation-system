@@ -1,6 +1,4 @@
 package projet.menu;
-import projet.modele.Groupe;
-import projet.modele.Solution;
 import projet.ui.Saisie;
 
 /**
@@ -29,20 +27,6 @@ public abstract class Menu {
             int choixUtilisateur=saisie.lireChoix(1,getNombreOption());
             fin=executer(choixUtilisateur);
         }while(!fin);
-    }
-
-    /**
-     * Affiche qui a quelle chambre, une personne par ligne.
-     *
-     * @param groupe   le groupe, pour les noms
-     * @param solution la solution a afficher
-     */
-    protected void afficherAffectation(Groupe groupe, Solution solution) {
-        for (int i = 0; i < groupe.getTailleGroupe(); i++) {
-            String nomPersonne = groupe.getPersonne(i).getNom();
-            String nomChambre = groupe.getChambre(solution.getChambreAttribuee(i)).getNom();
-            System.out.println(nomPersonne + ":" + nomChambre);
-        }
     }
 
     /** Affiche les options du menu. */

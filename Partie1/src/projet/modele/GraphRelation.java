@@ -68,10 +68,10 @@ public class GraphRelation {
         if (!adjacence.containsKey(i)) throw new PersonneInconnueException("indice " + i);
         if (!adjacence.containsKey(j)) throw new PersonneInconnueException("indice " + j);
         if (i == j) {
-            throw new RelationInvalideException("une personne ne peut pas se detester elle meme", i, j);
+            throw new RelationInvalideException("une personne ne peut pas se detester elle meme");
         }
         if (adjacence.get(i).contains(j)) {
-            throw new RelationInvalideException("la relation existe deja", i, j);
+            throw new RelationInvalideException("la relation existe deja");
         }
         adjacence.get(i).add(j);
         adjacence.get(j).add(i);

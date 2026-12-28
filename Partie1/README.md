@@ -126,14 +126,24 @@ proposé dans le sujet.
 
 Pour départager des solutions de même coût, on ajoute une petite pénalité :
 0,1 fois la somme des racines carrées du nombre de personnes enviées par chacun.
-Après un échange, seuls les deux personnes concernées et leurs voisins sont
+Après un échange, seules les deux personnes concernées et leurs voisins sont
 recalculés.
 
 Pour les grands groupes, la solution n'est pas garantie optimale et peut varier
 d'une exécution à l'autre. Elle n'est jamais moins bonne que la solution naïve.
 
-Les diagrammes de classes sont dans [docs/Diagramme](docs/Diagramme/README.md)
+Sur 200 groupes aléatoires, notre algorithme a fait mieux que celui du sujet
+200 fois sur 200, avec le même temps de calcul (5 secondes maximum).
 
+**L'explication complète** (formules, complexité, comparaison, choix des
+paramètres et limites) est dans
+[docs/explication_algorithme_optimisation.pdf](docs/explication_algorithme_optimisation.pdf).
+
+Les paramètres `T_DEBUT` et `ALPHA` ont été choisis avec 288 simulations, dont
+les résultats sont dans `docs/Algorithmes/parametrage de l'algorithme/`. Le
+programme qui les a lancées n'est pas dans le rendu.
+
+Les diagrammes de classes sont dans [docs/Diagramme](docs/Diagramme/README.md).
 ## Arborescence du projet
 
 ```
