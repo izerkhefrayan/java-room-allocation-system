@@ -86,25 +86,11 @@ public class Groupe {
         return this.personnes;
     }
 
-    /** @param personnes la nouvelle liste de personnes */
-    public void setPersonnes(List<Personne> personnes) {
-        this.personnes = personnes;
-    }
-
     /** @return le graphe des relations */ 
     public GraphRelation getGraphe() {
         return this.graphe;
     }
 
-    /** @param graphe le nouveau graphe */
-    public void setGraphe(GraphRelation graphe) {
-        this.graphe = graphe;
-    }
-
-    /** @return la liste des chambres, dans l'ordre des indices */
-    public List<Chambre> getChambres() {
-        return this.chambres;
-    }
 
     /**
      * @param i indice de la chambre
@@ -129,20 +115,11 @@ public class Groupe {
         return this.nomPersonneIndice;
     }
 
-    /** @param nomPersonneIndice la nouvelle map nom de personne -> indice */
-    public void setNomPersonneIndice(Map<String, Integer> nomPersonneIndice) {
-        this.nomPersonneIndice = nomPersonneIndice;
-    }
 
     /** @return la map nom de chambre -> indice */
     public Map<String, Integer> getNomChambreIndice() {
         return this.nomChambreIndice;
     }
-
-    /** @param nomChambreIndice la nouvelle map nom de chambre -> indice */
-    public void setNomChambreIndice(Map<String, Integer> nomChambreIndice) {
-        this.nomChambreIndice = nomChambreIndice;
-    } 
 
     /**
      * @param i indice de la personne
