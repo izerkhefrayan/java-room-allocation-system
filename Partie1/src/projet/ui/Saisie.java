@@ -13,13 +13,32 @@ import projet.modele.Groupe;
 import projet.util.SaisieUtil;
 import projet.exceptions.ChambreException;
 
+/**
+ * Tout ce qui se passe au clavier : on pose les questions et on lit les reponses.
+ * Les autres classes passent par ici, comme ca le modele ne touche jamais au Scanner.
+ */
 public class Saisie {
+    /** le scanner sur le clavier, on utilise le meme partout */
     private Scanner sc;
 
+    /** @param sc le scanner cree dans App */
     public Saisie(Scanner sc){
         this.sc=sc;
     }
 
+    /**
+     * Lit une ligne du type "A 1 2 3" et enregistre les preferences de la personne.
+     * Si elle en a deja, on ne les remplace pas : l'exception garde ce qui a ete tape et
+     * c'est le menu qui demande quoi faire.
+     *
+     * @param g le groupe a remplir
+     * @throws ChambresNonRempliesException si les chambres du groupe ne sont pas encore creees
+     * @throws PersonneInconnueException si la personne n'existe pas
+     * @throws ChambreIllegalException si une chambre n'existe pas ou est donnee deux fois
+     * @throws PreferencesInvalidesException si il n'y a pas le bon nombre de chambres
+     * @throws SaisieInvalideException si il n'y a pas le bon nombre de mots sur la ligne
+     * @throws PersonnePreferanceDejaDonneeException si la personne a deja ses preferences
+     */
     public void saisirPreferences(Groupe g) throws ChambresNonRempliesException, PersonneInconnueException,
             ChambreIllegalException, PreferencesInvalidesException, SaisieInvalideException,
             PersonnePreferanceDejaDonneeException {
@@ -37,6 +56,11 @@ public class Saisie {
     }
     g.remplirPreferences(mots[0], chambres);
     }
+    /**
+     * Demande le nombre de personnes et recommence tant que ce n'est pas entre 1 et 26.
+     *
+     * @return le nombre de personnes
+     */
     public int saisirNombrePersonnes() {
         int max = Groupe.NB_MAX_NOMS_PAR_DEFAUT;
         System.out.print("Entrer le nombre de personnes (entre 1 et " + max + ") : ");
@@ -51,6 +75,8 @@ public class Saisie {
     /**
      * Saisit des relations (deux noms à chaque tour)
      * @param g groupe dans lequel ajouter les relations
+     * @throws PersonneException si un des deux noms n'existe pas
+     * @throws RelationInvalideException si c'est deux fois la meme personne ou si la relation existe deja
      */
     public void saisirRelations(Groupe g) throws PersonneException , RelationInvalideException {
         System.out.println("Saisie des relations entre personnes ");
@@ -81,8 +107,8 @@ public class Saisie {
 
 
     /**
-     * Demande le nombre de personnes, puis les noms des personnes et des chambres,
-     * et construit le groupe correspondant (mode manuel).
+     * Demande le nombre de personnes et construit le groupe avec des noms
+     * automatiques : A, B, C... et 1, 2, 3... (mode manuel).
      * @return le groupe construit
      */
     public Groupe saisirGroupe() {
@@ -106,6 +132,7 @@ public class Saisie {
         return SaisieUtil.lirePremierMot(sc);
     }
 
+    /** @return un entier, on redemande tant que ce n'en est pas un */
     public int lireEntier(){
         return SaisieUtil.lireEntier(sc);
     }
@@ -122,6 +149,12 @@ public class Saisie {
         return SaisieUtil.lireLigne(sc);
     }
 
+    /**
+     * Pose une question et attend o ou n (oui et non marchent aussi, meme en majuscules).
+     *
+     * @param question la question, sans le (o/n) qui est ajoute tout seul
+     * @return true pour oui, false pour non
+     */
     public boolean lireOuiNon(String question) {
     System.out.print(question + " (o/n) : ");
     while (true) {
