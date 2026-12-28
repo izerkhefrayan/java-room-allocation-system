@@ -3,37 +3,42 @@ package projet.modele;
 import projet.exceptions.ChambreIllegalException;
 
 
-/**
- * classe representant une personne voulant une chambre 
- * un joueur est representé par son nom et ses preferences 
- */
 
 
+/** Une personne du groupe, avec son nom et ses preferences de chambres. */
 public class Personne {
-    /** nom du joueur representée par un String 
-     */
+    /** nom du joueur representée par un String*/
     private String nom;
 
     /**
-     * Les preferences de chambre du joueur 
-     * chaque pereference doit etre entre 1 et le nombre totale de joueurs 
-     * */
+     * Les indices des chambres (0 a n-1), de la preferee a la moins aimee.
+     * -1 veut dire que la preference n'est pas encore donnee.
+     */
     private int[] preferences;
 
+    /**
+     * Cree une personne qui n'a pas encore de preferences.
+     *
+     * @param nom nom de la personne
+     * @param n   nombre de chambres a classer
+     */
     public Personne(String nom, int n ){
         this.nom=nom;
         preferences = new int[n];
         for(int i=0; i<n;i++) preferences[i]=-1;
     }
 
+    /** @return le nom de la personne */
     public String getNom(){
         return nom;
     }
     
+    /** @return les indices des chambres, la preferee en premier */
     public int[] getPreferences(){
         return this.preferences;
     }
 
+    /** @return le nom et les preferences une par une, surtout utile pour debugger */
     public String toString(){
         StringBuffer str=new StringBuffer();
         for (int i=0; i<preferences.length; i++){
@@ -43,8 +48,11 @@ public class Personne {
     } 
 
     /**
-     * Enregistre la chambre `chambre` comme preference de rang `rang`.
-     * @throws ChambreIllegalException si la chambre est hors bornes ou deja presente dans les preferences
+     * Enregistre une seule preference.
+     *
+     * @param rang    position dans la liste (0 = la preferee)
+     * @param chambre indice de la chambre
+     * @throws ChambreIllegalException si la chambre n'existe pas ou si elle est deja avant dans la liste
      */
     public void setPreference(int rang, int chambre) throws ChambreIllegalException {
         if (chambre < 0 || chambre >= preferences.length) {
@@ -57,11 +65,13 @@ public class Personne {
         }
         preferences[rang] = chambre;
     }
+
     /**
-     * Verifie si toute les pereferences ont été saisies 
-     * 
-     * @return false si non et sors de la boucle , true si oui .
+     * Verifie si toutes les preferences ont ete donnees.
+     *
+     * @return false des qu'il en manque une, true sinon
      */
+
     public boolean estComplete(){
         for(int i=0;i<preferences.length;i++){
             if(preferences[i]==-1) return false ;
@@ -69,9 +79,13 @@ public class Personne {
         return true;
     }
 
+    /**
+     * Remplace toutes les preferences d'un coup. Les chambres doivent deja etre
+     * verifiees avant (c'est Groupe qui s'en occupe).
+     *
+     * @param preferances indices des chambres, la preferee en premier
+     */
     public void setPreferences(int[] preferances){
         this.preferences=preferances;
     }
-
-
 }
