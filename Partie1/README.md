@@ -284,3 +284,15 @@ java -jar lib/junit.jar execute -cp out --scan-classpath
 
 ### Manquantes ou présentant des problèmes
 - En mode manuel, le groupe est limité à 26 personnes (noms de A à Z).
+
+## Utilisation de l'intelligence artificielle
+
+Des outils d'intelligence artificielle générative ont été utilisés en appui au
+cours de ce projet, sur les aspects suivants :
+
+- **Conception des algorithmes** : aide à la réflexion et à la conception des
+  algorithmes d'attribution et d'optimisation (`SolverPrincipalOptimiser`).
+- **Tests de performance** : aide à l'élaboration des scénarios de comparaison
+  (`optimisationtests`) et écriture du code permettant de générer les graphiques
+  présents dans `docs/`.
+- **Tests** : génération d'une partie des tests du dossier `test/`.
