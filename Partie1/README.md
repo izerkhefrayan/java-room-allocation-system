@@ -137,7 +137,7 @@ Sur 200 groupes aléatoires, notre algorithme a fait mieux que celui du sujet
 
 **L'explication complète** (formules, complexité, comparaison, choix des
 paramètres et limites) est dans
-[docs/explication_algorithme_optimisation.pdf](docs/explication_algorithme_optimisation.pdf).
+[docs/Algorithmes/explication_algorithme_optimisation.pdf](docs/Algorithmes/explication_algorithme_optimisation.pdf).
 
 Les paramètres `T_DEBUT` et `ALPHA` ont été choisis avec 288 simulations, dont
 les résultats sont dans `docs/Algorithmes/parametrage de l'algorithme/`. Le
@@ -160,7 +160,7 @@ Partie1/
 │   │   └── parametrage de l'algorithme/
 │   │   │    ├── reglage.csv              Données de réglage (T_DEBUT, ALPHA)
 │   │   │    └── reglage.html             Page HTML du réglage
-│   │   └── explication_algorithme_optimisaton.pdf
+│   │   └── explication_algorithme_optimisation.pdf
 │   └── Diagramme/
 │       ├── 1_modele_et_algorithmes.mmd  Source Mermaid (modèle et algos)
 │       ├── 1_modele_et_algorithmes.png  Diagramme modèle et algorithmes
