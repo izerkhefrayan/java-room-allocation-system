@@ -142,6 +142,7 @@ Partie1/
 ├── installer-junit.ps1  Installation de JUnit (Windows)
 ├── installer-junit.sh   Installation de JUnit (Linux, macOS)
 ├── docs/                Diagrammes de classes
+├── optimisationtests/   Comparaison des algorithmes
 ├── src/projet/
 │   ├── App.java         Point d'entrée (main)
 │   ├── algo/            Algorithmes d'attribution
@@ -190,8 +191,8 @@ Partie1/
 - **`Solver`** : solution naïve, où chaque personne reçoit sa première préférence
   encore disponible.
 - **`SolverPrincipalOptimiser`** : résolution automatique décrite ci-dessus.
-- **`SolverProf`** : version simple par échanges entre voisins, gardée pour
-  comparaison ; le programme ne l'utilise pas.
+- **`SolverProf`** : algorithme approximatif du sujet, limité en temps. Le
+  programme ne l'utilise pas ; il sert à la comparaison.
 
 ### `projet.exceptions`
 Toutes héritent de **`ProjetException`**.
@@ -203,6 +204,29 @@ Toutes héritent de **`ProjetException`**.
 | `PreferencesException` | `PreferencesInvalidesException`, `PersonneSansPreferenceException`, `PersonnePreferanceDejaDonneeException` |
 | `FichierException` | `LigneFichierException`, `FichierDejaExistantException` |
 | Autres | `RelationInvalideException`, `SaisieInvalideException` |
+
+## Comparaison des algorithmes
+
+Le dossier `optimisationtests` compare la solution naïve, l'algorithme du sujet et
+le nôtre sur des groupes aléatoires. Depuis `Partie1`, sous Windows :
+
+```powershell
+mkdir out -Force
+$sources = Get-ChildItem src,optimisationtests -Recurse -Filter *.java | ForEach-Object FullName
+javac -encoding UTF-8 -d out $sources
+java -cp out optimisationtests.Comparaison
+```
+
+Sous Linux ou macOS :
+
+```sh
+mkdir -p out
+javac -encoding UTF-8 -d out $(find src optimisationtests -name '*.java')
+java -cp out optimisationtests.Comparaison
+```
+
+L'exécution peut durer une demi-heure. Les résultats sont écrits dans `docs/`
+(`resultats.csv` et deux graphiques).
 
 ## Tests
 
@@ -260,3 +284,15 @@ java -jar lib/junit.jar execute -cp out --scan-classpath
 
 ### Manquantes ou présentant des problèmes
 - En mode manuel, le groupe est limité à 26 personnes (noms de A à Z).
+
+## Utilisation de l'intelligence artificielle
+
+Des outils d'intelligence artificielle générative ont été utilisés en appui au
+cours de ce projet, sur les aspects suivants :
+
+- **Conception des algorithmes** : aide à la réflexion et à la conception des
+  algorithmes d'attribution et d'optimisation (`SolverPrincipalOptimiser`).
+- **Tests de performance** : aide à l'élaboration des scénarios de comparaison
+  (`optimisationtests`) et écriture du code permettant de générer les graphiques
+  présents dans `docs/`.
+- **Tests** : génération d'une partie des tests du dossier `test/`.
