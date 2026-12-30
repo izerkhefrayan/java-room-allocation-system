@@ -3,7 +3,7 @@ package projet.modele;
 
 /** Une personne du groupe, avec son nom et ses preferences de chambres. */
 public class Personne {
-    /** nom du joueur representée par un String*/
+    /** nom de la personne representée par un String*/
     private String nom;
 
     /**

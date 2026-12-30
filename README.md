@@ -43,7 +43,7 @@ La méthode `main` se trouve dans la classe **`projet.App`**
 
 ## Compilation et exécution
 
-Depuis le dossier `java-room-allocation-system` (celui qui contient `src`).
+Depuis le dossier `AIT_TALEB_IZERKHEF_BARCA` (celui qui contient `src`).
 
 **Windows (PowerShell)**
 ```powershell
@@ -251,7 +251,7 @@ solution naïve (`Solver`), de l'algorithme du sujet (`SolverProf`) et du nôtre
   affiche en console les tableaux de résultats, le bilan face à `SolverProf` et
   un contrôle des temps maximums d'exécution.
 
-Depuis `java-room-allocation-system`, sous Windows :
+Depuis `AIT_TALEB_IZERKHEF_BARCA`, sous Windows :
 ```powershell
 mkdir out -Force
 $sources = Get-ChildItem src,optimisationtests -Recurse -Filter *.java | ForEach-Object FullName
@@ -274,7 +274,7 @@ L'exécution peut durer une demi-heure. Les résultats sont écrits dans
 
 Les 79 tests JUnit couvrent le mode manuel, le mode fichier (fichiers corrects et
 erronés), la sauvegarde, le calcul du coût et la résolution automatique. Ils se
-lancent depuis `java-room-allocation-system`, car ils lisent `test/fichiers/`.
+lancent depuis `AIT_TALEB_IZERKHEF_BARCA`, car ils lisent `test/fichiers/`.
 
 ### 1. Installer JUnit (une seule fois)
 
