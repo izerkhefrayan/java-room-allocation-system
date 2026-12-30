@@ -344,15 +344,14 @@ cours de ce projet, sur les aspects suivants :
 ## Répartition du travail
 
 ### Rayan Izerkhef
-- Conception et implementation des classes Menue mode Manuel
-- definition des classes de saisies 
-- Tests unitaires du projet (partie 2 )
-- Conception et definition de l'architecture 
+- Conception et implémentation des classes du menu en mode manuel
+- Définition des classes de saisie
+- Tests unitaires du projet (partie 2)
+- Conception et définition de l'architecture
 - Simulations de performance (`optimisationtests`) et calibrage des paramètres
-- Implementation d'euristiques et tests des valeurs ajoutées de chaque heuristique
-  (Optimisationde l'algorithme)
-- Script d'installation de junit 
-- Creation des diagrammes de classes 
+- Implémentation d'heuristiques et évaluation de l'apport de chacune (optimisation de l'algorithme)
+- Script d'installation de JUnit
+- Création des diagrammes de classes
 
 ### Mehdi Ait Taleb
 - Conception et implémentation de tout ce qui concerne les fichiers : lecture,
@@ -365,6 +364,8 @@ cours de ce projet, sur les aspects suivants :
 - Amélioration de la conception globale du projet
 - Débogage et amélioration de certaines méthodes (calcul du coût, saisie...)
 
+### Travail en commun
+- La majorité du travail réalisé par Rayan Izerkhef et Mehdi Ait Taleb a été réfléchie et menée conjointement, sans répartition strictement cloisonnée entre l'un et l'autre.
 
 ### Amir Barça
 - Partie 1 : 
