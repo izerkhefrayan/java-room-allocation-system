@@ -344,7 +344,15 @@ cours de ce projet, sur les aspects suivants :
 ## Répartition du travail
 
 ### Rayan Izerkhef
-- À compléter
+- Conception et implementation des classes Menue mode Manuel
+- definition des classes de saisies 
+- Tests unitaires du projet (partie 2 )
+- Conception et definition de l'architecture 
+- Simulations de performance (`optimisationtests`) et calibrage des paramètres
+- Implementation d'euristiques et tests des valeurs ajoutées de chaque heuristique
+  (Optimisationde l'algorithme)
+- Script d'installation de junit 
+- Creation des diagrammes de classes 
 
 ### Mehdi Ait Taleb
 - Conception et implémentation de tout ce qui concerne les fichiers : lecture,
@@ -357,11 +365,13 @@ cours de ce projet, sur les aspects suivants :
 - Amélioration de la conception globale du projet
 - Débogage et amélioration de certaines méthodes (calcul du coût, saisie...)
 
-### Amir Barça
-- À compléter
 
-### Travail commun
-- À compléter (par exemple conception, relecture, README)
+### Amir Barça
+- Partie 1 : 
+  version 1 du menu 
+  tests partie 1 
+- Partie 2 : 
+  implementation de la v1 de l'algo de resolution
 
 Les aides reçues d'outils d'intelligence artificielle sont décrites dans la
 section [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle).
