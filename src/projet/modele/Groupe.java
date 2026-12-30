@@ -108,11 +108,10 @@ public class Groupe {
     }
 
     /**
-     * Verifier que chaque personne possede sa liste de preference qui est complete
-     * les personnes a default de preferences sont affichées avec leur probleme ("absente" ou "incomplete")
-     * 
-     * @return true -> si toutes les preferences sont completes pour chaque personnes 
-     *         false -> si il existe au moins une personne avec une liste de preferences non complete
+     * Verifie que chaque personne a une liste de preferences complete.
+     *
+     * @return les personnes qui posent probleme, avec la raison (par exemple "A (absentes)").
+     *         La liste est vide si tout est bon.
      */
     public List<String> verifierPreferences() {
         List<String> personnesAvecProbleme = new ArrayList<>();

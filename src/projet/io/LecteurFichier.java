@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.nio.charset.StandardCharsets;
 
 import projet.modele.Groupe;
 import projet.exceptions.*;
@@ -21,11 +22,15 @@ public class LecteurFichier {
     /** le fichier a lire */
     private String chemin;
 
-    // infos memorisees pendant la lecture
-    private List<String> personnes ;
-    private List<String> chambres ;
+    /** les noms des personnes, dans l'ordre du fichier */
+    private List<String> personnes;
+    /** les noms des chambres, dans l'ordre du fichier */
+    private List<String> chambres;
+    /** les relations, chaque case est une paire {nom1, nom2} */
     private List<String[]> detestes;
-    private Map<String, String[]> preferences;  // personne -> chambres dans l ordre
+    /** personne -> ses chambres, de la preferee a la moins aimee */
+    private Map<String, String[]> preferences;
+    /** les relations deja lues, dans les deux sens ("a,b" et "b,a") */
     private Set<String> relationsVues;
 
     /** @param chemin le fichier a lire */
@@ -63,12 +68,14 @@ public class LecteurFichier {
         int numeroLigne = 0;
 
         //JAVA ferme automatiquement le flux meme si une exception est declanché 
-        try (BufferedReader br = new BufferedReader(new FileReader(chemin))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(chemin, StandardCharsets.UTF_8))) {
             String ligne;
             int ligneVide = 0; //une ligne vide n'est accepte que si elle est a la fin du fichier
             while ((ligne = br.readLine()) != null) {
                 numeroLigne++;
-
+                if (numeroLigne == 1 && ligne.startsWith("\uFEFF")) {
+                    ligne = ligne.substring(1); // caractere invisible (BOM) ajoute par certains editeurs
+                }
                 if (ligne.trim().isEmpty()) {
                     ligneVide = numeroLigne;          // on retient la ligne vide
                 } else if (ligneVide > 0) {           // il y a du texte apres une ligne vide : erreur

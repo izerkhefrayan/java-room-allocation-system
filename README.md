@@ -43,7 +43,7 @@ La méthode `main` se trouve dans la classe **`projet.App`**
 
 ## Compilation et exécution
 
-Depuis le dossier `java-room-allocation-system` (celui qui contient `src`).
+Depuis le dossier `AIT_TALEB_IZERKHEF_BARCA` (celui qui contient `src`).
 
 **Windows (PowerShell)**
 ```powershell
@@ -144,10 +144,11 @@ les résultats sont dans `docs/Algorithmes/parametrage de l'algorithme/`. Le
 programme qui les a lancées n'est pas dans le rendu.
 
 Les diagrammes de classes sont dans [docs/Diagramme](docs/Diagramme/README.md).
+
 ## Arborescence du projet
 
 ```
-java-room-allocation-system/
+AIT_TALEB_IZERKHEF_BARCA/
 ├── README.md            Ce fichier
 ├── installer-junit.ps1  Installation de JUnit (Windows)
 ├── installer-junit.sh   Installation de JUnit (Linux, macOS)
@@ -250,10 +251,7 @@ solution naïve (`Solver`), de l'algorithme du sujet (`SolverProf`) et du nôtre
   affiche en console les tableaux de résultats, le bilan face à `SolverProf` et
   un contrôle des temps maximums d'exécution.
 
-L'exécution peut durer une demi-heure et les résultats sont écrits dans docs/
-(resultats.csv, comparaison_taille.png et comparaison_densite.png).
-
-Depuis `java-room-allocation-system`, sous Windows :
+Depuis `AIT_TALEB_IZERKHEF_BARCA`, sous Windows :
 ```powershell
 mkdir out -Force
 $sources = Get-ChildItem src,optimisationtests -Recurse -Filter *.java | ForEach-Object FullName
@@ -269,14 +267,14 @@ javac -encoding UTF-8 -d out $(find src optimisationtests -name '*.java')
 java -cp out optimisationtests.Comparaison
 ```
 
-L'exécution peut durer une demi-heure. Les résultats sont écrits dans `docs/`
-(`resultats.csv` et deux graphiques).
+L'exécution peut durer une demi-heure. Les résultats sont écrits dans
+`docs/Algorithmes/comparaisons des algorithmes/` (`resultats.csv` et deux graphiques).
 
 ## Tests
 
 Les 79 tests JUnit couvrent le mode manuel, le mode fichier (fichiers corrects et
 erronés), la sauvegarde, le calcul du coût et la résolution automatique. Ils se
-lancent depuis `java-room-allocation-system`, car ils lisent `test/fichiers/`.
+lancent depuis `AIT_TALEB_IZERKHEF_BARCA`, car ils lisent `test/fichiers/`.
 
 ### 1. Installer JUnit (une seule fois)
 

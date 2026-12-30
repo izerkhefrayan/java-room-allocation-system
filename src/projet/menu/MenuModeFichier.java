@@ -42,7 +42,7 @@ public class MenuModeFichier extends Menu{
         solutionActuelle=Solver.solutionNaive(groupe.getPersonnes());
     }
 
-
+    @Override
     public void afficherOptions() {
         System.out.println("\n===== MENU =====");
         System.out.println("1) Afficher l'affectation actuelle");
@@ -51,28 +51,30 @@ public class MenuModeFichier extends Menu{
         System.out.println("4) Fin");
     }
 
+    @Override
     public int getNombreOption(){
         return NOMBREOPTION;
     }
 
-public boolean executer(int choix){
-    switch(choix){
-        case 1:
-            afficherAffectationEtCout();
-            return false;
-        case 2:
-            resolutionAutomatique();
-            return false;
-        case 3:
-            sauvegarder();
-            return false;
-        case 4:
-            System.out.println("Au revoir !");
-            return true;
-        default:
-            throw new IllegalStateException("Choix inattendu : " + choix);
+    @Override
+    public boolean executer(int choix){
+        switch(choix){
+            case 1:
+                afficherAffectationEtCout();
+                return false;
+            case 2:
+                resolutionAutomatique();
+                return false;
+            case 3:
+                sauvegarder();
+                return false;
+            case 4:
+                System.out.println("Au revoir !");
+                return true;
+            default:
+                throw new IllegalStateException("Choix inattendu : " + choix);
+        }
     }
-}
 
     /** Option 1 : affiche l'affectation actuelle et son cout. */
     private void afficherAffectationEtCout() {

@@ -88,10 +88,10 @@ public class MenuModeManuel extends Menu {
      * @return true si le menu d'affectation a ete fait, false si il manque des choses
      */
     private boolean lancerAffectation() {
-        List<String> PersonneAvecProblemes=groupe.verifierPreferences();
-        if (!PersonneAvecProblemes.isEmpty()){
+        List<String> personneAvecProbleme=groupe.verifierPreferences();
+        if (!personneAvecProbleme.isEmpty()){
             System.out.println("toutes les preferances n'ont pas étaient remplies");
-            System.out.println("il manque les preferances de : "+String.join(",", PersonneAvecProblemes)+ ".");
+            System.out.println("il manque les preferances de : "+String.join(",", personneAvecProbleme)+ ".");
             return false;
         }
         if(!groupe.chambreEstInitialisee()) {
