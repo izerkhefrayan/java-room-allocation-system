@@ -16,6 +16,7 @@ public class Chambre{
      * @param ch l'objet a comparer
      * @return true si c'est une chambre avec le meme nom
      */
+    @Override
     public boolean equals(Object ch){
         if(!(ch instanceof Chambre)){
             return false;
@@ -25,12 +26,19 @@ public class Chambre{
 
     }
 
+    /** @return un code calcule sur le nom, pour rester coherent avec equals */
+    @Override
+    public int hashCode(){
+        return nomChambre.hashCode();
+    }
+
     /** @return le nom de la chambre */
     public String getNom(){
         return this.nomChambre;
     }
 
     /** @return le nom de la chambre, pour l'affichage */
+    @Override
     public String toString(){
         return nomChambre;
     }

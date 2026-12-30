@@ -1,7 +1,6 @@
 package projet.util;
 
 import java.util.Arrays;
-import java.util.InputMismatchException;
 import java.util.Scanner;
 import projet.exceptions.SaisieInvalideException;
 
@@ -12,22 +11,19 @@ import projet.exceptions.SaisieInvalideException;
  */
 
 public final class SaisieUtil {
+       
     /**
-     * recupere la saisie de l'utilisateur dans le cas d'entier et le force a saisire un entier dans le cas d'un autre type
-     * la methode vide bien le buffer a chaque fois en utilisante la methode nextLine
-     * 
-     * @param sc scanner peremettant de recuperer les saisies 
-     * @return l'entier saisie par l'utilisateur 
+     * Lit un nombre entier et redemande tant que la ligne n'en est pas un.
+     *
+     * @param sc scanner permettant de recuperer les saisies
+     * @return l'entier saisi par l'utilisateur
      */
-    public static int lireEntier(Scanner sc){
-        while(true){
-            try{
-                int valeur = sc.nextInt();
-                sc.nextLine();//passer a la ligne suivante (vider buffer);
-                return valeur;
-            }catch(InputMismatchException e){ //l'arguement entre n'est pas transformable en entier
-                System.out.print("Saisie invalide. Veuillez entrer un nombre entier : ");
-                sc.nextLine(); //rendre le scanner propore (les donnes recupere sont pas exploitable)
+    public static int lireEntier(Scanner sc) {
+        while (true) {
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) { // la ligne n'est pas un entier
+                System.out.print("Saisie invalide. Veuillez entrer un seul nombre entier : ");
             }
         }
     }
