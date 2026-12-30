@@ -1,7 +1,7 @@
 # Organisation des chambres pour un voyage de groupe
 
 Projet 2026-2027, Programmation avancée et application (L3 Informatique,
-Université Paris Cité). Parties 1 et 2.
+Université Paris Cité).
 
 Membres du projet :
   - Rayan Izerkhef
@@ -43,7 +43,7 @@ La méthode `main` se trouve dans la classe **`projet.App`**
 
 ## Compilation et exécution
 
-Depuis le dossier `Partie1` (celui qui contient `src`).
+Depuis le dossier `java-room-allocation-system` (celui qui contient `src`).
 
 **Windows (PowerShell)**
 ```powershell
@@ -147,7 +147,7 @@ Les diagrammes de classes sont dans [docs/Diagramme](docs/Diagramme/README.md).
 ## Arborescence du projet
 
 ```
-Partie1/
+java-room-allocation-system/
 ├── README.md            Ce fichier
 ├── installer-junit.ps1  Installation de JUnit (Windows)
 ├── installer-junit.sh   Installation de JUnit (Linux, macOS)
@@ -253,7 +253,7 @@ solution naïve (`Solver`), de l'algorithme du sujet (`SolverProf`) et du nôtre
 L'exécution peut durer une demi-heure et les résultats sont écrits dans docs/
 (resultats.csv, comparaison_taille.png et comparaison_densite.png).
 
-Depuis `Partie1`, sous Windows :
+Depuis `java-room-allocation-system`, sous Windows :
 ```powershell
 mkdir out -Force
 $sources = Get-ChildItem src,optimisationtests -Recurse -Filter *.java | ForEach-Object FullName
@@ -276,7 +276,7 @@ L'exécution peut durer une demi-heure. Les résultats sont écrits dans `docs/`
 
 Les 79 tests JUnit couvrent le mode manuel, le mode fichier (fichiers corrects et
 erronés), la sauvegarde, le calcul du coût et la résolution automatique. Ils se
-lancent depuis `Partie1`, car ils lisent `test/fichiers/`.
+lancent depuis `java-room-allocation-system`, car ils lisent `test/fichiers/`.
 
 ### 1. Installer JUnit (une seule fois)
 
