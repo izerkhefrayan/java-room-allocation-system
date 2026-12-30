@@ -347,21 +347,18 @@ cours de ce projet, sur les aspects suivants :
 - À compléter
 
 ### Mehdi Ait Taleb
-- Conception et implémentation de tout ce qui concerne les fichiers : lecture,
-  vérification et sauvegarde (`projet.io`)
+- Conception et définition de l'architecture du projet
+- Conception et implémentation de l'ensemble des fonctionnalités liées à la gestion des fichiers : lecture, vérification et sauvegarde (`projet.io`)
 - Conception et implémentation du menu du mode fichier (`MenuModeFichier`)
 - Implémentation de certaines exceptions (`projet.exceptions`)
-- Amélioration de l'algorithme de résolution par l'ajout d'heuristiques
-  (`SolverPrincipalOptimiser`)
-- Simulations de performance (`optimisationtests`) et calibrage des paramètres
+- Amélioration de l'algorithme de résolution par l'ajout d'heuristiques (`SolverPrincipalOptimiser`)
+- Réalisation de simulations de performance (`optimisationtests`) et calibrage des paramètres
 - Amélioration de la conception globale du projet
-- Débogage et amélioration de certaines méthodes (calcul du coût, saisie...)
+- Débogage et amélioration de certaines méthodes (calcul du coût, saisie, etc.)
+- Rédaction du document `explication_algorithme_optimisation.pdf`
 
 ### Amir Barça
 - À compléter
-
-### Travail commun
-- À compléter (par exemple conception, relecture, README)
 
 Les aides reçues d'outils d'intelligence artificielle sont décrites dans la
 section [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle).
