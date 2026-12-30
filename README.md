@@ -340,3 +340,28 @@ cours de ce projet, sur les aspects suivants :
   (`optimisationtests`) et écriture du code permettant de générer les graphiques
   présents dans `docs/`.
 - **Tests** : génération d'une partie des tests du dossier `test/`.
+
+## Répartition du travail
+
+### Rayan Izerkhef
+- À compléter
+
+### Mehdi Ait Taleb
+- Conception et implémentation de tout ce qui concerne les fichiers : lecture,
+  vérification et sauvegarde (`projet.io`)
+- Conception et implémentation du menu du mode fichier (`MenuModeFichier`)
+- Implémentation de certaines exceptions (`projet.exceptions`)
+- Amélioration de l'algorithme de résolution par l'ajout d'heuristiques
+  (`SolverPrincipalOptimiser`)
+- Simulations de performance (`optimisationtests`) et calibrage des paramètres
+- Amélioration de la conception globale du projet
+- Débogage et amélioration de certaines méthodes (calcul du coût, saisie...)
+
+### Amir Barça
+- À compléter
+
+### Travail commun
+- À compléter (par exemple conception, relecture, README)
+
+Les aides reçues d'outils d'intelligence artificielle sont décrites dans la
+section [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle).
