@@ -344,7 +344,14 @@ cours de ce projet, sur les aspects suivants :
 ## Répartition du travail
 
 ### Rayan Izerkhef
-- À compléter
+- Conception et implémentation des classes du menu en mode manuel
+- Définition des classes de saisie
+- Tests unitaires du projet (partie 2)
+- Conception et définition de l'architecture
+- Simulations de performance (`optimisationtests`) et calibrage des paramètres
+- Implémentation d'heuristiques et évaluation de l'apport de chacune (optimisation de l'algorithme)
+- Script d'installation de JUnit
+- Création des diagrammes de classes
 
 ### Mehdi Ait Taleb
 - Conception et définition de l'architecture du projet
@@ -357,8 +364,15 @@ cours de ce projet, sur les aspects suivants :
 - Débogage et amélioration de certaines méthodes (calcul du coût, saisie, etc.)
 - Rédaction du document `explication_algorithme_optimisation.pdf`
 
+### Travail en commun
+- La majorité du travail réalisé par Rayan Izerkhef et Mehdi Ait Taleb a été réfléchie et menée conjointement, sans répartition strictement cloisonnée entre l'un et l'autre.
+
 ### Amir Barça
-- À compléter
+- Partie 1 : 
+  version 1 du menu 
+  tests partie 1 
+- Partie 2 : 
+  implementation de la v1 de l'algo de resolution
 
 Les aides reçues d'outils d'intelligence artificielle sont décrites dans la
 section [Utilisation de l'intelligence artificielle](#utilisation-de-lintelligence-artificielle).
